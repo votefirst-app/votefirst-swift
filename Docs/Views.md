@@ -31,7 +31,7 @@ VoteFirst.FeatureDetailView(id: 21519)
 VoteFirst.SubmitView()
 VoteFirst.FeedbackLink()             // a row for your own list
 VoteFirst.viewController()           // UIKit
-AnyView().voteFirstMessages()        // your messages, over a screen of your own
+Text("Home").voteFirstMessages()     // your messages, over a screen of your own
 ```
 
 Each name is a typealias on `VoteFirst`, so `FeedbackView()` and `VoteFirst.FeedbackView()`
@@ -346,7 +346,7 @@ choosing to see abuse again.
 ## Messages from you
 
 ```swift
-func voteFirstMessages() -> some View
+public func voteFirstMessages() -> some View
 ```
 
 Something you wrote in the dashboard after this build shipped: a service outage, a known bug,

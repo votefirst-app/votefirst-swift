@@ -17,9 +17,11 @@ if [[ ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     exit 1
 fi
 
-if [ -n "$(git status --porcelain)" ]; then
-    echo "the working tree has changes, and this publishes the commit rather than the tree" >&2
-    git status --short >&2
+# Scoped to what is published and what is checked, because this tree is often shared with another session.
+published_paths=(swift static/html/docs_swift_quickstart.html)
+if [ -n "$(git status --porcelain -- "${published_paths[@]}")" ]; then
+    echo "these have uncommitted changes, and this publishes the commit rather than the tree" >&2
+    git status --short -- "${published_paths[@]}" >&2
     exit 1
 fi
 
@@ -29,9 +31,15 @@ if git ls-remote --tags "$REMOTE" "refs/tags/$version" | grep -q .; then
     exit 1
 fi
 
+# The snippets say `from:`, so they stay resolvable as long as they never name a version ahead of the tag.
 for file in swift/README.md swift/Docs/Setup.md static/html/docs_swift_quickstart.html; do
-    if ! grep -q "\"$version\"" "$file"; then
-        echo "$file does not mention $version, so the documentation would name a version nobody can install" >&2
+    documented=$(grep -o 'from: "[0-9]*\.[0-9]*\.[0-9]*"' "$file" | head -1 | grep -o '[0-9]*\.[0-9]*\.[0-9]*')
+    if [ -z "$documented" ]; then
+        echo "$file names no version to install" >&2
+        exit 1
+    fi
+    if [ "$(printf '%s\n%s' "$documented" "$version" | sort -V | tail -1)" != "$version" ]; then
+        echo "$file tells readers to install $documented, which is ahead of $version" >&2
         exit 1
     fi
 done
