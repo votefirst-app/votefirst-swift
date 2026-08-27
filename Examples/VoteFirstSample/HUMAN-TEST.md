@@ -17,12 +17,14 @@ gesture recognisers on this machine, so the button presses were made by calling 
 buttons call. That layer is under test on its own, in `BoardModelTests` and `SafetyTests`,
 which is where blocking, reporting and hammering a vote button ended up.
 
-Not driven at all: **iOS**. There is no simulator on this machine and no room to install one,
-so nothing in this package has been run on an iPhone. It is compiled against the real iOS 15
-SDK and no further. **Dynamic Type** goes with it: macOS has no such setting and SwiftUI
-there ignores `dynamicTypeSize`, so the shot named for it proves nothing and the largest
-text a person can ask for is untested. The views use semantic fonts throughout and set no
-fixed heights on text, which is a reason to expect it to hold, not evidence that it does.
+Not driven here: **iOS**. That has since changed. A simulator was installed on 2026-08-27 and
+`Examples/iOSSample` runs the board on it, which is how the messages banner was found drawing
+itself over the navigation title. What that run still does not cover is a real device and
+**Dynamic Type**: macOS has no such setting and SwiftUI there ignores `dynamicTypeSize`, so
+the shot named for it proves nothing and the largest text a person can ask for is untested.
+The views use semantic fonts throughout and set no fixed heights on text, which is a reason
+to expect it to hold, not evidence that it does. `Examples/iOSSample/DEVICE-TEST.md` is the
+list for the phone.
 
 ## What broke
 

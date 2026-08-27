@@ -140,8 +140,9 @@ struct VoteFirstMessages: ViewModifier {
     @Environment(\.scenePhase) private var phase
 
     func body(content: Content) -> some View {
-        content
-            .safeAreaInset(edge: .top, spacing: 0) {
+        // A stack rather than safeAreaInset: a navigation bar owns the top safe area, so an inset drew the banner over the title.
+        VStack(spacing: 0) {
+            if !model.banners.isEmpty {
                 VStack(spacing: 8) {
                     ForEach(model.banners) { message in
                         MessageBanner(message: message) {
@@ -150,9 +151,11 @@ struct VoteFirstMessages: ViewModifier {
                     }
                 }
                 .padding(.horizontal, 12)
-                .padding(.top, model.banners.isEmpty ? 0 : 8)
-                .padding(.bottom, model.banners.isEmpty ? 0 : 4)
+                .padding(.top, 8)
+                .padding(.bottom, 4)
             }
+            content
+        }
             .overlay {
                 if let alert = model.alert {
                     MessageAlert(message: alert) {

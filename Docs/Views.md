@@ -357,6 +357,10 @@ Home()
     .voteFirstMessages()
 ```
 
+Put it on the screen inside your navigation rather than around the navigation itself. A
+navigation bar owns the top of the screen, so a modifier wrapped around one leaves the banner
+sitting above the bar with the title's own space still under it.
+
 Banners appear along the top of that screen and push your own content down. A message the
 owner marked as an alert is drawn over the screen instead, because that is what interrupting
 means. Both take their colours from your board, and the tone the owner chose decides the
