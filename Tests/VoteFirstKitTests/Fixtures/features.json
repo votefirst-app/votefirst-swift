@@ -1,0 +1,212 @@
+{
+    "data": [
+        {
+            "id": 21539,
+            "heading": "Voting system",
+            "description": "Core upvote system allowing users and visitors to vote on features.",
+            "developer_response": "Shipped in v2.0. Weighted voting followed in v2.2 for projects that connect their billing.",
+            "status": "done",
+            "board": {
+                "id": 0,
+                "slug": "roadmap",
+                "name": "Roadmap",
+                "kind": "roadmap"
+            },
+            "column": {
+                "id": 5,
+                "name": "Completed",
+                "color": null
+            },
+            "tags": [],
+            "progress": 100,
+            "vote_count": 78,
+            "score": 78,
+            "score_is_weighted": false,
+            "has_voted": false,
+            "view_count": 311,
+            "comment_count": 15,
+            "is_pinned": false,
+            "is_approved": true,
+            "target_date": null,
+            "start_date": null,
+            "release": {
+                "id": 910,
+                "name": "v2.0 - Core Platform"
+            },
+            "changelog_type": "new",
+            "linked_feature": null,
+            "created_at": "2026-03-03T19:42:04Z",
+            "updated_at": "2026-08-21T17:24:47Z"
+        },
+        {
+            "id": 21538,
+            "heading": "Public roadmap",
+            "description": "Shareable public roadmap page that customers can view and vote on.",
+            "developer_response": null,
+            "status": "done",
+            "board": {
+                "id": 0,
+                "slug": "roadmap",
+                "name": "Roadmap",
+                "kind": "roadmap"
+            },
+            "column": {
+                "id": 5,
+                "name": "Completed",
+                "color": null
+            },
+            "tags": [],
+            "progress": 100,
+            "vote_count": 65,
+            "score": 65,
+            "score_is_weighted": false,
+            "has_voted": false,
+            "view_count": 241,
+            "comment_count": 12,
+            "is_pinned": false,
+            "is_approved": true,
+            "target_date": null,
+            "start_date": null,
+            "release": {
+                "id": 910,
+                "name": "v2.0 - Core Platform"
+            },
+            "changelog_type": "new",
+            "linked_feature": null,
+            "created_at": "2026-03-02T19:42:04Z",
+            "updated_at": "2026-03-31T19:42:04Z"
+        },
+        {
+            "id": 21540,
+            "heading": "Comment threads",
+            "description": "Threaded commenting system on features for discussion and feedback.",
+            "developer_response": null,
+            "status": "done",
+            "board": {
+                "id": 0,
+                "slug": "roadmap",
+                "name": "Roadmap",
+                "kind": "roadmap"
+            },
+            "column": {
+                "id": 5,
+                "name": "Completed",
+                "color": null
+            },
+            "tags": [],
+            "progress": 100,
+            "vote_count": 55,
+            "score": 55,
+            "score_is_weighted": false,
+            "has_voted": false,
+            "view_count": 179,
+            "comment_count": 9,
+            "is_pinned": false,
+            "is_approved": true,
+            "target_date": null,
+            "start_date": null,
+            "release": {
+                "id": 910,
+                "name": "v2.0 - Core Platform"
+            },
+            "changelog_type": "new",
+            "linked_feature": null,
+            "created_at": "2026-03-04T19:42:04Z",
+            "updated_at": "2026-03-31T19:42:04Z"
+        },
+        {
+            "id": 21536,
+            "heading": "Onboarding wizard",
+            "description": "Step-by-step setup wizard for new users to create their first project.",
+            "developer_response": null,
+            "status": "done",
+            "board": {
+                "id": 0,
+                "slug": "roadmap",
+                "name": "Roadmap",
+                "kind": "roadmap"
+            },
+            "column": {
+                "id": 5,
+                "name": "Completed",
+                "color": null
+            },
+            "tags": [
+                {
+                    "id": 1366,
+                    "name": "UX"
+                }
+            ],
+            "progress": 100,
+            "vote_count": 52,
+            "score": 52,
+            "score_is_weighted": false,
+            "has_voted": false,
+            "view_count": 199,
+            "comment_count": 7,
+            "is_pinned": false,
+            "is_approved": true,
+            "target_date": null,
+            "start_date": null,
+            "release": {
+                "id": 910,
+                "name": "v2.0 - Core Platform"
+            },
+            "changelog_type": "improvement",
+            "linked_feature": null,
+            "created_at": "2026-02-28T19:42:04Z",
+            "updated_at": "2026-03-31T19:42:04Z"
+        },
+        {
+            "id": 21537,
+            "heading": "Real-time activity feed",
+            "description": "Live activity stream showing votes, comments, and status changes as they happen.",
+            "developer_response": null,
+            "status": "done",
+            "board": {
+                "id": 0,
+                "slug": "roadmap",
+                "name": "Roadmap",
+                "kind": "roadmap"
+            },
+            "column": {
+                "id": 5,
+                "name": "Completed",
+                "color": null
+            },
+            "tags": [
+                {
+                    "id": 1365,
+                    "name": "Enhancement"
+                }
+            ],
+            "progress": 100,
+            "vote_count": 48,
+            "score": 48,
+            "score_is_weighted": false,
+            "has_voted": false,
+            "view_count": 185,
+            "comment_count": 8,
+            "is_pinned": false,
+            "is_approved": true,
+            "target_date": null,
+            "start_date": null,
+            "release": {
+                "id": 910,
+                "name": "v2.0 - Core Platform"
+            },
+            "changelog_type": "new",
+            "linked_feature": null,
+            "created_at": "2026-03-01T19:42:04Z",
+            "updated_at": "2026-03-31T19:42:04Z"
+        }
+    ],
+    "meta": {
+        "page": 1,
+        "per_page": 5,
+        "total": 25,
+        "total_pages": 5,
+        "has_more": true
+    },
+    "error": null
+}

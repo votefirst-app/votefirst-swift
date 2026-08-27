@@ -1,0 +1,64 @@
+{
+    "data": {
+        "id": 910,
+        "name": "v2.0 - Core Platform",
+        "slug": "v2-0-core-platform",
+        "body": "## Highlights\n\nThis release brings the core VoteFirst platform to life with everything you need to collect and prioritize feature requests.\n\n### New Features\n- **Public roadmap** - shareable roadmap page that customers can view and vote on\n- **Voting system** - upvote system allowing users and visitors to vote on features\n- **Real-time activity feed** - live stream of votes, comments, and status changes\n- **Comment threads** - threaded commenting on features for discussion and feedback\n\n### Improvements\n- **Onboarding wizard** - step-by-step setup for new users\n- **Tag management** - create and assign tags for categorization\n- **Project settings** - comprehensive settings with branding and access controls\n\n### Bug Fixes\n- **Password reset flow** - secure reset with email verification and token expiry\n\n---\n\nThank you to everyone who voted and provided feedback during the beta!",
+        "body_html": "<h2>Highlights</h2>\n<p>This release brings the core VoteFirst platform to life with everything you need to collect and prioritize feature requests.</p>\n<h3>New Features</h3>\n<ul>\n<li><strong>Public roadmap</strong> - shareable roadmap page that customers can view and vote on</li>\n<li><strong>Voting system</strong> - upvote system allowing users and visitors to vote on features</li>\n<li><strong>Real-time activity feed</strong> - live stream of votes, comments, and status changes</li>\n<li><strong>Comment threads</strong> - threaded commenting on features for discussion and feedback</li>\n</ul>\n<h3>Improvements</h3>\n<ul>\n<li><strong>Onboarding wizard</strong> - step-by-step setup for new users</li>\n<li><strong>Tag management</strong> - create and assign tags for categorization</li>\n<li><strong>Project settings</strong> - comprehensive settings with branding and access controls</li>\n</ul>\n<h3>Bug Fixes</h3>\n<ul>\n<li><strong>Password reset flow</strong> - secure reset with email verification and token expiry</li>\n</ul>\n<hr>\n<p>Thank you to everyone who voted and provided feedback during the beta!</p>\n",
+        "published_at": "2026-03-24T19:42:04Z",
+        "is_featured": false,
+        "view_count": 24,
+        "features": [
+            {
+                "id": 21536,
+                "heading": "Onboarding wizard",
+                "vote_count": 52,
+                "changelog_type": "improvement"
+            },
+            {
+                "id": 21537,
+                "heading": "Real-time activity feed",
+                "vote_count": 48,
+                "changelog_type": "new"
+            },
+            {
+                "id": 21538,
+                "heading": "Public roadmap",
+                "vote_count": 65,
+                "changelog_type": "new"
+            },
+            {
+                "id": 21539,
+                "heading": "Voting system",
+                "vote_count": 78,
+                "changelog_type": "new"
+            },
+            {
+                "id": 21540,
+                "heading": "Comment threads",
+                "vote_count": 55,
+                "changelog_type": "new"
+            },
+            {
+                "id": 21541,
+                "heading": "Tag management",
+                "vote_count": 34,
+                "changelog_type": "improvement"
+            },
+            {
+                "id": 21542,
+                "heading": "Project settings",
+                "vote_count": 25,
+                "changelog_type": "improvement"
+            },
+            {
+                "id": 21543,
+                "heading": "Password reset flow",
+                "vote_count": 20,
+                "changelog_type": "fix"
+            }
+        ]
+    },
+    "meta": null,
+    "error": null
+}

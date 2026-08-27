@@ -1,0 +1,9 @@
+{
+    "data": null,
+    "meta": null,
+    "error": {
+        "code": "validation_failed",
+        "message": "scope=project cannot be combined with board or column",
+        "field": "scope"
+    }
+}

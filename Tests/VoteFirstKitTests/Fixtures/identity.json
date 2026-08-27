@@ -1,0 +1,12 @@
+{
+    "data": {
+        "voter_id": "anon_68afa4bec2f6e06a28ef2a088a2b0501",
+        "kind": "anonymous",
+        "anon_token": "0123456789abcdef0123456789abcdef.SCRUBBED_FOR_THE_FIXTURE",
+        "display_name": "KindParrot_1046",
+        "banned": false,
+        "voted_feature_ids": []
+    },
+    "meta": null,
+    "error": null
+}

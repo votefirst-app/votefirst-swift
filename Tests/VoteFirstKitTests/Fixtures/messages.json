@@ -1,0 +1,42 @@
+{
+    "data": [
+        {
+            "id": 10,
+            "title": "Do not open two windows",
+            "body": "A bug can lose edits when the same board is open twice. A fix is in review.",
+            "kind": "critical",
+            "presentation": "alert",
+            "action_label": null,
+            "action_url": null,
+            "is_dismissible": false,
+            "priority": 9,
+            "starts_at": null,
+            "ends_at": null,
+            "created_at": "2026-08-27T09:25:19Z",
+            "updated_at": "2026-08-27T09:33:40Z"
+        },
+        {
+            "id": 9,
+            "title": "Version 3 is out",
+            "body": "Boards can be reordered and the search is instant. Update when you get a minute.",
+            "kind": "info",
+            "presentation": "banner",
+            "action_label": "See what changed",
+            "action_url": "https://example.com/changelog",
+            "is_dismissible": true,
+            "priority": 2,
+            "starts_at": null,
+            "ends_at": null,
+            "created_at": "2026-08-27T09:25:19Z",
+            "updated_at": "2026-08-27T09:25:19Z"
+        }
+    ],
+    "meta": {
+        "page": 1,
+        "per_page": 20,
+        "total": 2,
+        "total_pages": 1,
+        "has_more": false
+    },
+    "error": null
+}

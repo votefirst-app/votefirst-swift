@@ -1,0 +1,9 @@
+{
+    "data": null,
+    "meta": null,
+    "error": {
+        "code": "not_found",
+        "message": "no feature has this id",
+        "field": null
+    }
+}

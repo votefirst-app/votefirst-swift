@@ -1,0 +1,91 @@
+{
+    "data": [
+        {
+            "id": 76905,
+            "parent_id": null,
+            "feature_id": 21521,
+            "content": "thread root for fixture",
+            "author_name": "GoldenFox_1243",
+            "author_role": null,
+            "is_own": true,
+            "like_count": 0,
+            "has_liked": false,
+            "created_at": "2026-08-19T14:12:08Z",
+            "replies": [
+                {
+                    "id": 76906,
+                    "parent_id": 76905,
+                    "feature_id": 21521,
+                    "content": "nested reply for fixture",
+                    "author_name": "GoldenFox_1243",
+                    "author_role": null,
+                    "is_own": true,
+                    "like_count": 0,
+                    "has_liked": false,
+                    "created_at": "2026-08-19T14:12:08Z",
+                    "replies": []
+                }
+            ]
+        },
+        {
+            "id": 76066,
+            "parent_id": null,
+            "feature_id": 21521,
+            "content": "Quick question: can we weight votes by MRR? A $50k account's vote should count more than a free-tier user's.",
+            "author_name": "WarmEagle_4543",
+            "author_role": null,
+            "is_own": false,
+            "like_count": 0,
+            "has_liked": false,
+            "created_at": "2026-03-27T19:42:04Z",
+            "replies": []
+        },
+        {
+            "id": 76064,
+            "parent_id": null,
+            "feature_id": 21521,
+            "content": "Tested the webhook payload - it's well-structured. Easy to integrate with our internal tooling.",
+            "author_name": "BraveDragon_3614",
+            "author_role": null,
+            "is_own": false,
+            "like_count": 3,
+            "has_liked": false,
+            "created_at": "2026-03-23T19:42:04Z",
+            "replies": []
+        },
+        {
+            "id": 76067,
+            "parent_id": null,
+            "feature_id": 21521,
+            "content": "Shipped a workaround with the API but it's brittle. Native support would save us ~4 hrs/week of maintenance.",
+            "author_name": "FierceOtter_8243",
+            "author_role": null,
+            "is_own": false,
+            "like_count": 4,
+            "has_liked": false,
+            "created_at": "2026-03-17T19:42:04Z",
+            "replies": []
+        },
+        {
+            "id": 76065,
+            "parent_id": null,
+            "feature_id": 21521,
+            "content": "Our CS team embeds the public roadmap in onboarding emails. Customers love the transparency.",
+            "author_name": "FierceMantis_532",
+            "author_role": null,
+            "is_own": false,
+            "like_count": 3,
+            "has_liked": false,
+            "created_at": "2026-03-07T19:42:04Z",
+            "replies": []
+        }
+    ],
+    "meta": {
+        "page": 1,
+        "per_page": 20,
+        "total": 5,
+        "total_pages": 1,
+        "has_more": false
+    },
+    "error": null
+}

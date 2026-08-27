@@ -1,0 +1,77 @@
+{
+    "data": [
+        {
+            "id": 76139,
+            "parent_id": null,
+            "feature_id": 21539,
+            "content": "Just connected Zapier to our board and it's already forwarding new votes to our #product channel. More of this please!",
+            "author_name": "GentleWolf_123",
+            "author_role": null,
+            "is_own": false,
+            "like_count": 0,
+            "has_liked": false,
+            "created_at": "2026-03-30T19:42:04Z",
+            "replies": []
+        },
+        {
+            "id": 76142,
+            "parent_id": null,
+            "feature_id": 21539,
+            "content": "Would love to see a breakdown by company size in the analytics. Helps us prioritize enterprise vs SMB asks.",
+            "author_name": "BravePenguin_7213",
+            "author_role": null,
+            "is_own": false,
+            "like_count": 3,
+            "has_liked": false,
+            "created_at": "2026-03-29T19:42:04Z",
+            "replies": []
+        },
+        {
+            "id": 76145,
+            "parent_id": null,
+            "feature_id": 21539,
+            "content": "Our CS team embeds the public roadmap in onboarding emails. Customers love the transparency.",
+            "author_name": "CalmBear_9835",
+            "author_role": null,
+            "is_own": false,
+            "like_count": 3,
+            "has_liked": false,
+            "created_at": "2026-03-21T19:42:04Z",
+            "replies": []
+        },
+        {
+            "id": 76133,
+            "parent_id": null,
+            "feature_id": 21539,
+            "content": "We integrated the API with our support tool so agents can upvote on behalf of customers mid-ticket. Works great.",
+            "author_name": "RusticEagle_4657",
+            "author_role": null,
+            "is_own": false,
+            "like_count": 4,
+            "has_liked": false,
+            "created_at": "2026-03-21T19:42:04Z",
+            "replies": []
+        },
+        {
+            "id": 76141,
+            "parent_id": null,
+            "feature_id": 21539,
+            "content": "Exported the CSV last week for our quarterly review - clean data, zero cleanup needed. Nice work.",
+            "author_name": "KindWalrus_6999",
+            "author_role": null,
+            "is_own": false,
+            "like_count": 3,
+            "has_liked": false,
+            "created_at": "2026-03-20T19:42:04Z",
+            "replies": []
+        }
+    ],
+    "meta": {
+        "page": 1,
+        "per_page": 5,
+        "total": 15,
+        "total_pages": 3,
+        "has_more": true
+    },
+    "error": null
+}

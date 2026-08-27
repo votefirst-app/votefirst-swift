@@ -1,0 +1,9 @@
+{
+    "data": null,
+    "meta": null,
+    "error": {
+        "code": "identity_required",
+        "message": "this action needs a voter identity, get one from POST /api/v3/projects/demo-product/identity and send it as X-VF-Anon",
+        "field": null
+    }
+}

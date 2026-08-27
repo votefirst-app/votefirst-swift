@@ -1,0 +1,151 @@
+{
+    "data": {
+        "project": {
+            "name": "Demo Product",
+            "slug": "demo-product",
+            "description": "Experience all VoteFirst features with this interactive demo.",
+            "logo_url": null,
+            "banner_url": null,
+            "currency_symbol": "$",
+            "show_branding": false,
+            "voter_count": 42
+        },
+        "boards": [
+            {
+                "id": 0,
+                "slug": "roadmap",
+                "name": "Roadmap",
+                "kind": "roadmap",
+                "columns": [
+                    {
+                        "id": 1,
+                        "name": "Suggestions",
+                        "color": null,
+                        "position": 0,
+                        "status": "open",
+                        "is_votable": true
+                    },
+                    {
+                        "id": 3,
+                        "name": "In Review",
+                        "color": null,
+                        "position": 1,
+                        "status": "planned",
+                        "is_votable": true
+                    },
+                    {
+                        "id": 4,
+                        "name": "In Progress",
+                        "color": null,
+                        "position": 2,
+                        "status": "in_progress",
+                        "is_votable": true
+                    },
+                    {
+                        "id": 5,
+                        "name": "Completed",
+                        "color": null,
+                        "position": 3,
+                        "status": "done",
+                        "is_votable": false
+                    },
+                    {
+                        "id": 2,
+                        "name": "Denied",
+                        "color": null,
+                        "position": 4,
+                        "status": "denied",
+                        "is_votable": false
+                    }
+                ]
+            },
+            {
+                "id": 440,
+                "slug": "product-roadmap-q3",
+                "name": "Product Roadmap Q3",
+                "kind": "custom",
+                "columns": [
+                    {
+                        "id": 1317,
+                        "name": "Backlog",
+                        "color": null,
+                        "position": 0,
+                        "status": null,
+                        "is_votable": true
+                    },
+                    {
+                        "id": 1318,
+                        "name": "In Development",
+                        "color": null,
+                        "position": 1,
+                        "status": null,
+                        "is_votable": true
+                    },
+                    {
+                        "id": 1319,
+                        "name": "Shipped",
+                        "color": null,
+                        "position": 2,
+                        "status": null,
+                        "is_votable": true
+                    }
+                ]
+            }
+        ],
+        "tags": [
+            {
+                "id": 1364,
+                "name": "Bug"
+            },
+            {
+                "id": 1365,
+                "name": "Enhancement"
+            },
+            {
+                "id": 1366,
+                "name": "UX"
+            }
+        ],
+        "display": {
+            "show_votes": true,
+            "show_views": true,
+            "show_comments": true,
+            "show_progress": true,
+            "show_denied": true,
+            "show_archived": false,
+            "allow_voting": true,
+            "allow_comments": true,
+            "allow_suggestions": true,
+            "score_is_weighted": false,
+            "default_mode": "dark"
+        },
+        "theme": {
+            "dark": {
+                "background": "#26282C",
+                "text": "#E9EAEE",
+                "text_secondary": "#B5B7BD",
+                "accent": "#3871E1",
+                "card_background": "#212326",
+                "border": "#33353B"
+            },
+            "light": {
+                "background": "#E9EAEE",
+                "text": "#000000",
+                "text_secondary": "#5F6269",
+                "accent": "#3871E1",
+                "card_background": "#FFFFFF",
+                "border": "#DDDFE4"
+            },
+            "font": "'Inter', sans-serif",
+            "radius": "8px"
+        },
+        "capabilities": {
+            "can_vote": true,
+            "can_comment": true,
+            "can_suggest": true,
+            "can_like": true
+        }
+    },
+    "meta": null,
+    "error": null
+}

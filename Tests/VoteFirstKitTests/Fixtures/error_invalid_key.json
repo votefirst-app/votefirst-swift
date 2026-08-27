@@ -1,0 +1,9 @@
+{
+    "data": null,
+    "meta": null,
+    "error": {
+        "code": "invalid_key",
+        "message": "this embed key is not valid",
+        "field": null
+    }
+}
