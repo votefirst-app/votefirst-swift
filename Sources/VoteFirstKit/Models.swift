@@ -171,8 +171,10 @@ public struct Feature: Codable, Sendable, Equatable, Identifiable {
     public var id: Int
     public var heading: String
     public var description: String?
-    /// The owner's own answer to this feature, nil when there is none; a denied feature calls the same text its denial reason.
+    /// The owner's own answer to this feature, nil when there is none.
     public var developerResponse: String?
+    /// Whether that answer is a refusal. Optional because a server older than the field says nothing, and then the status answers instead.
+    public var responseIsDenial: Bool?
     public var status: FeatureStatus
     public var board: BoardRef
     public var column: ColumnRef
@@ -197,6 +199,7 @@ public struct Feature: Codable, Sendable, Equatable, Identifiable {
     enum CodingKeys: String, CodingKey {
         case id, heading, description, status, board, column, tags, progress, score, release
         case developerResponse = "developer_response"
+        case responseIsDenial = "response_is_denial"
         case voteCount = "vote_count"
         case scoreIsWeighted = "score_is_weighted"
         case hasVoted = "has_voted"
@@ -404,6 +407,9 @@ public struct CommentDeleted: Codable, Sendable, Equatable {
 }
 
 public extension Feature {
+    /// Whether the owner's answer turned this feature down, which archiving it would otherwise hide from the status.
+    var isDenial: Bool { responseIsDenial ?? (status == .denied) }
+
     /// The same feature carrying the vote just recorded, for a host that holds features of its own.
     func applying(_ result: VoteResult) -> Feature {
         guard result.featureID == id else { return self }

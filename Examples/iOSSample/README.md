@@ -20,15 +20,20 @@ the dashboard after this build shipped appears at the top of it.
 The three constants at the top of `Sources/App.swift` point at a stack running on this Mac.
 For your own board, replace the key with yours and delete the `host` argument.
 
-`Info.plist` carries an App Transport Security exception for `localhost` and nothing else,
-because a local stack is plain http. It is here and never in the package: an exception is the
-host app's decision, and a package that shipped one would make it for everybody.
+`host` is the Mac's own name on the network rather than `localhost`, because a phone that
+asks for `localhost` asks itself. The name follows the Mac onto whatever network it joins,
+which an address handed out by the router does not. Yours is whatever
+`scutil --get LocalHostName` prints, with `.local` after it.
+
+`Info.plist` allows plain http on the local network and nothing else, because a local stack
+has no certificate. It is here and never in the package: an exception is the host app's
+decision, and a package that shipped one would make it for everybody.
 
 ## On a phone rather than a simulator
 
-`localhost` is the phone, not your Mac, so a device build has to point somewhere it can
-reach. Use your hosted board, or your Mac's address on the network with an exception to
-match. [DEVICE-TEST.md](DEVICE-TEST.md) is the fifteen minute walk through.
+The phone has to be on the same network as the Mac for that name to resolve. If it is not,
+point `host` at your hosted board instead. [DEVICE-TEST.md](DEVICE-TEST.md) is the fifteen
+minute walk through.
 
 ## iOS 15
 

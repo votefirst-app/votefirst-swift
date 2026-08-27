@@ -76,8 +76,8 @@ struct SafetyMenu: View {
             }
         } label: {
             Image(systemName: "ellipsis")
-                .font(.caption)
-                .foregroundColor(palette.secondaryText)
+                .font(.body)
+                .foregroundStyle(palette.secondaryText)
                 .frame(width: 28, height: 24, alignment: .trailing)
                 .contentShape(Rectangle())
         }
@@ -136,56 +136,52 @@ struct HiddenSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                Text("Hidden")
-                    .font(.title2.weight(.semibold))
-                    .foregroundColor(palette.text)
-
+        NavigationView {
+            List {
                 if model.safety.isEmpty {
-                    Text("You have not hidden anything.")
-                        .font(.subheadline)
-                        .foregroundColor(palette.secondaryText)
+                    Section {
+                        Notice(symbol: "eye", title: "Nothing is hidden",
+                               detail: "Anything you report or block turns up here.")
+                    }
+                    .plainRow()
                 }
 
                 if !model.safety.blockedAuthors.isEmpty {
-                    Text("Blocked people")
-                        .font(.headline)
-                        .foregroundColor(palette.text)
-                    ForEach(model.safety.blockedAuthors.sorted(), id: \.self) { author in
-                        Card {
+                    Section("Blocked people") {
+                        ForEach(model.safety.blockedAuthors.sorted(), id: \.self) { author in
                             HStack {
-                                Text(author)
-                                    .font(.subheadline)
-                                    .foregroundColor(palette.text)
+                                Text(author).foregroundStyle(palette.text)
                                 Spacer()
                                 Button("Unblock") { model.unblock(author: author) }
-                                    .font(.subheadline)
                                     .tint(palette.accent)
                             }
+                            .font(.subheadline)
                         }
                     }
+                    .boardRow(palette)
                 }
 
                 let hidden = model.safety.hiddenComments.count + model.safety.hiddenFeatures.count
                 if hidden > 0 {
-                    Text(hidden == 1 ? "1 reported item" : "\(hidden) reported items")
-                        .font(.headline)
-                        .foregroundColor(palette.text)
-                    Button("Show them again") { model.unhideReported() }
-                        .font(.subheadline)
-                        .tint(palette.accent)
+                    Section(hidden == 1 ? "1 reported item" : "\(hidden) reported items") {
+                        Button("Show them again") { model.unhideReported() }
+                            .font(.subheadline)
+                            .tint(palette.accent)
+                    }
+                    .boardRow(palette)
                 }
-
-                Button("Done") { dismiss() }
-                    .buttonStyle(.borderedProminent)
-                    .tint(palette.accent)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 8)
             }
-            .padding(18)
+            .boardListStyle()
+            .boardSurface(palette)
+            .navigationTitle("Hidden")
+            .compactTitle()
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
         }
-        .background(palette.background.ignoresSafeArea())
+        .tint(palette.accent)
     }
 }
 #endif

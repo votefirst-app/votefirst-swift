@@ -42,6 +42,16 @@ final class BoardModel: ObservableObject {
     var roadmap: BoardEntry? { board?.boards.first { $0.kind == .roadmap } }
     var customBoards: [BoardEntry] { board?.boards.filter { $0.kind == .custom } ?? [] }
     var isBanned: Bool { identity?.banned ?? false }
+    /// A project can turn any of these off on its hosted board, and the app is the same board.
+    var showsVotes: Bool { display?.showVotes ?? true }
+    var showsComments: Bool { display?.showComments ?? true }
+    var showsProgress: Bool { display?.showProgress ?? true }
+    var showsViews: Bool { VoteFirst.config.showsViewCounts && (display?.showViews ?? false) }
+    var scoreIsWeighted: Bool { display?.scoreIsWeighted ?? false }
+    /// What the host pinned. The board's own light or dark setting only applies when the host asked for the board's look as well.
+    var pinnedScheme: ColorScheme? {
+        VoteFirst.theme.colorScheme ?? (VoteFirst.theme.appearance == .board ? display?.preferredScheme : nil)
+    }
 
     /// The stages this board has, named as the owner named them, ordered from shipped to only asked for.
     var stages: [(status: FeatureStatus, name: String)] {

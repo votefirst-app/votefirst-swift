@@ -5,15 +5,15 @@ import VoteFirstKit
 /// The one line drop in: everything people asked for, ranked, bringing its own navigation, so use inline inside yours.
 public struct FeedbackView: View {
     private let slug: String?
-    private let title: String
+    private let title: String?
     private let navigates: Bool
 
-    /// Without a board it shows the roadmap, which is the board every project has.
-    public init(board slug: String? = nil, title: String = "Feedback") {
+    /// Without a board it shows the roadmap, which is the board every project has; without a title it takes the project's own name.
+    public init(board slug: String? = nil, title: String? = nil) {
         self.init(board: slug, title: title, navigates: true)
     }
 
-    private init(board slug: String?, title: String, navigates: Bool) {
+    private init(board slug: String?, title: String?, navigates: Bool) {
         self.slug = slug
         self.title = title
         self.navigates = navigates
@@ -25,10 +25,8 @@ public struct FeedbackView: View {
     }
 
     public var body: some View {
-        Standalone(title: title, navigates: navigates) {
-            VoteFirstScreen { model in
-                BoardContent(client: model.client, slug: slug)
-            }
+        Standalone(title: title, navigates: navigates) { model in
+            BoardContent(client: model.client, slug: slug)
         }
     }
 }

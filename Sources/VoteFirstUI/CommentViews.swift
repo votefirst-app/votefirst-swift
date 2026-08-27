@@ -14,7 +14,12 @@ final class CommentThread: ObservableObject {
     @Published private(set) var actionFailure: VoteFirstError?
     /// A comment that went into the outbox rather than out; it is waiting, not lost, and saying so stops a second Send.
     @Published private(set) var queued = false
+    /// Comments written here since the screen opened, so the count beside the heading moves when the reader adds one.
+    @Published private(set) var written = 0
     @Published var replyingTo: Comment?
+    @Published var sort: CommentSort = .newest {
+        didSet { if sort != oldValue { reload() } }
+    }
 
     private let client: VoteFirstClient
     private let featureID: Int
@@ -51,6 +56,7 @@ final class CommentThread: ObservableObject {
         do {
             let posted = try await client.comment(featureID: featureID, content: content, parentID: parent?.id)
             insert(posted, under: parent)
+            written += 1
             replyingTo = nil
             actionFailure = nil
             // Or "Waiting to send" stays under the composer for the life of this
@@ -109,6 +115,9 @@ final class CommentThread: ObservableObject {
     func clearFailure() { failure = nil }
     func clearActionFailure() { actionFailure = nil }
 
+    /// Waits for the request in flight, so a pull to refresh ends on the comments rather than on the asking.
+    func settle() async { await task?.value }
+
     private func insert(_ comment: Comment, under parent: Comment?) {
         guard let parent else {
             comments.insert(comment, at: 0)
@@ -143,7 +152,7 @@ final class CommentThread: ObservableObject {
     private func fetch(ticket: Int, replacing: Bool) async {
         isLoading = true
         do {
-            let result = try await client.comments(featureID: featureID, page: page, perPage: 20)
+            let result = try await client.comments(featureID: featureID, page: page, perPage: 20, sort: sort)
             guard ticket == run else { return }
             // Posting a comment puts it at the top and the server returns it first
             // too, so page two begins with what page one ended on. Two rows with
@@ -171,6 +180,16 @@ final class CommentThread: ObservableObject {
     }
 }
 
+extension CommentSort {
+    var title: String {
+        switch self {
+        case .newest: return "Newest"
+        case .oldest: return "Oldest"
+        case .top: return "Most liked"
+        }
+    }
+}
+
 struct CommentRow: View {
     @EnvironmentObject private var model: BoardModel
     @Environment(\.palette) private var palette
@@ -185,45 +204,50 @@ struct CommentRow: View {
             HStack(spacing: 6) {
                 Text(comment.authorName)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundColor(palette.text)
-                if let role = comment.authorRole {
-                    Chip(text: role.capitalized, tint: palette.accent)
-                }
+                    .foregroundStyle(palette.text)
+                    .lineLimit(1)
+                // Owner or editor, which the server only sets for somebody who speaks for the project.
+                if comment.authorRole != nil { Chip(text: "Dev team", tint: palette.accent) }
+                if comment.isOwn { Chip(text: "You") }
                 Text(comment.createdAt.relativeToNow)
                     .font(.caption)
-                    .foregroundColor(palette.secondaryText)
+                    .foregroundStyle(palette.secondaryText)
                 Spacer(minLength: 0)
                 menu
             }
 
             Text(comment.content)
                 .font(.subheadline)
-                .foregroundColor(palette.text)
+                .foregroundStyle(palette.text)
                 .fixedSize(horizontal: false, vertical: true)
                 .multilineTextAlignment(.leading)
 
-            HStack(spacing: 16) {
+            HStack(spacing: 18) {
                 Button {
                     Task { await thread.toggleLike(comment) }
                 } label: {
-                    Label {
-                        Text(verbatim: "\(comment.likeCount)")
-                    } icon: {
+                    // A Label puts its own gap between the icon and the number, and at this size that gap reads as two controls.
+                    HStack(spacing: 4) {
                         Image(systemName: comment.hasLiked ? "heart.fill" : "heart")
+                        Text(verbatim: "\(comment.likeCount)").monospacedDigit()
                     }
-                        .font(.caption)
-                        .foregroundColor(comment.hasLiked ? palette.accent : palette.secondaryText)
+                    .font(.caption)
+                    .foregroundStyle(comment.hasLiked ? palette.accent : palette.secondaryText)
                 }
                 .buttonStyle(.plain)
                 .disabled(model.board?.capabilities.canLike != true)
+                .accessibilityLabel(comment.hasLiked ? "Remove your like" : "Like")
 
                 if !isReply, model.board?.capabilities.canComment == true {
                     Button {
                         thread.replyingTo = comment
                     } label: {
-                        Label("Reply", systemImage: "arrowshape.turn.up.left")
-                            .font(.caption)
-                            .foregroundColor(palette.secondaryText)
+                        HStack(spacing: 4) {
+                            Image(systemName: "arrowshape.turn.up.left")
+                            Text("Reply")
+                        }
+                        .font(.caption)
+                        .foregroundStyle(palette.secondaryText)
                     }
                     .buttonStyle(.plain)
                 }
@@ -233,7 +257,7 @@ struct CommentRow: View {
                 CommentRow(thread: thread, comment: reply, isReply: true)
                     .padding(.leading, 14)
                     .overlay(alignment: .leading) {
-                        Rectangle().fill(palette.border).frame(width: 1)
+                        Capsule().fill(palette.border).frame(width: 2)
                     }
             }
         }
@@ -257,57 +281,139 @@ struct CommentRow: View {
     }
 }
 
+/// The bar along the bottom of a thread, which is where a comment is written from wherever the reader has scrolled to.
 struct CommentComposer: View {
     @Environment(\.palette) private var palette
     @ObservedObject var thread: CommentThread
+    /// Held by the screen, which is what lets a tap on the thread behind the bar put the bar down.
+    @FocusState.Binding var isFocused: Bool
 
     @State private var text = ""
     @State private var isSending = false
-    @FocusState private var isFocused: Bool
 
+    /// The height of the writing bar and of the circle inside it, which is what makes the two read as one control.
+    private static let height: CGFloat = 46
+    private static let circle: CGFloat = 36
     private let limit = 2000
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if let parent = thread.replyingTo {
-                HStack(spacing: 6) {
-                    Text("Replying to \(parent.authorName)")
-                        .font(.caption)
-                        .foregroundColor(palette.secondaryText)
-                    Button {
-                        thread.replyingTo = nil
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .font(.caption)
-                            .foregroundColor(palette.secondaryText)
-                    }
-                    .buttonStyle(.plain)
-                }
+        stack
+            .padding(.horizontal, 12)
+            .padding(.top, 6)
+            .padding(.bottom, 6)
+            // The thread runs on under the glass, and without this it reads straight through the field.
+            .background(alignment: .bottom) { scrim }
+            .animation(.spring(response: 0.3, dampingFraction: 0.85), value: thread.replyingTo?.id)
+            // Tapping Reply thirty comments down has to bring the bar's field up with it, or the tap does nothing the reader can see.
+            .onChange(of: thread.replyingTo?.id) { parent in
+                if parent != nil { isFocused = true }
             }
+    }
 
-            GrowingTextField(text: $text, placeholder: "Add a comment", minHeight: 64)
-                .focused($isFocused)
+    private var scrim: some View {
+        VStack(spacing: 0) {
+            LinearGradient(colors: [palette.background.opacity(0), palette.background],
+                           startPoint: .top, endPoint: .bottom)
+                .frame(height: 28)
+            palette.background
+        }
+        .padding(.top, -28)
+        .ignoresSafeArea(edges: .bottom)
+        .allowsHitTesting(false)
+    }
 
-            HStack {
-                Text(verbatim: "\(text.count)/\(limit)")
-                    .font(.caption)
-                    .monospacedDigit()
-                    .foregroundColor(text.count > limit ? .red : palette.secondaryText)
-                Spacer()
-                Button {
-                    send()
-                } label: {
-                    if isSending {
-                        ProgressView().controlSize(.small)
-                    } else {
-                        Text("Send")
-                    }
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(palette.accent)
-                .disabled(!canSend)
+    /// Glass pieces near one another belong in a container, which is what lets the quoted reply and the bar blend as they meet.
+    @ViewBuilder
+    private var stack: some View {
+        if #available(iOS 26.0, macOS 26.0, *) {
+            GlassEffectContainer(spacing: 8) { pieces }
+        } else {
+            pieces
+        }
+    }
+
+    private var pieces: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let parent = thread.replyingTo { replyBanner(parent) }
+
+            bar
+
+            // Only near the limit, because a counter under an empty box counts to a number nobody is near.
+            if text.count > limit - 200 {
+                Counter(count: text.count, limit: limit)
+                    .padding(.horizontal, 8)
             }
         }
+    }
+
+    /// The search field this phone draws everywhere else, with the way to send it at the trailing end.
+    private var bar: some View {
+        HStack(alignment: .bottom, spacing: 6) {
+            ProseField(placeholder: thread.replyingTo == nil ? "Add a comment" : "Write a reply", text: $text)
+                .focused($isFocused)
+                .padding(.leading, 12)
+                .frame(minHeight: Self.circle)
+
+            Button(action: send) {
+                if isSending {
+                    ProgressView()
+                        .controlSize(.small)
+                        .frame(width: Self.circle, height: Self.circle)
+                } else {
+                    Image(systemName: "arrow.up")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(canSend ? Color.white : palette.secondaryText)
+                        .frame(width: Self.circle, height: Self.circle)
+                        .background(canSend ? palette.accent : palette.secondaryText.opacity(0.16), in: Circle())
+                }
+            }
+            .buttonStyle(.plain)
+            .disabled(!canSend)
+            .animation(.spring(response: 0.3, dampingFraction: 0.8), value: canSend)
+            .accessibilityLabel("Send")
+        }
+        .padding(5)
+        .frame(minHeight: Self.height)
+        .composerField(palette)
+    }
+
+    /// What the reply answers, quoted the way the phone quotes it: a rule in the accent colour and the line being replied to.
+    private func replyBanner(_ parent: Comment) -> some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Replying to \(parent.authorName)")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(palette.accent)
+                Text(parent.content)
+                    .font(.caption)
+                    .foregroundStyle(palette.secondaryText)
+                    .lineLimit(1)
+            }
+
+            Spacer(minLength: 8)
+
+            Button {
+                thread.replyingTo = nil
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 10, weight: .bold))
+                    .foregroundStyle(palette.secondaryText)
+                    .frame(width: 26, height: 26)
+                    .background(palette.secondaryText.opacity(0.16), in: Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Stop replying")
+        }
+        .padding(.leading, 14)
+        .padding(.trailing, 6)
+        .padding(.vertical, 7)
+        .glassBackground(shape: RoundedRectangle(cornerRadius: 20, style: .continuous),
+                         tint: palette.accent.opacity(0.10), palette: palette, isInteractive: false)
+        // A bare shape beside the text would have no height of its own and would stretch the whole bar.
+        .overlay(alignment: .leading) {
+            Capsule().fill(palette.accent).frame(width: 3).padding(.vertical, 7).padding(.leading, 5)
+        }
+        .transition(.opacity)
     }
 
     private var canSend: Bool {

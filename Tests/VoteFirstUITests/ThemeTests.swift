@@ -17,11 +17,23 @@ final class ThemeTests: XCTestCase {
         try JSONDecoder().decode(BoardTheme.self, from: served)
     }
 
-    func testOneServedPayloadResolvesBothSchemes() throws {
-        let board = try boardTheme()
+    func testTheDefaultIsThePlatformCarryingTheProjectsAccent() throws {
+        let palette = Palette.resolve(theme: Theme(), board: try boardTheme(), scheme: .dark)
 
-        let dark = Palette.resolve(theme: Theme(), board: board, scheme: .dark)
-        let light = Palette.resolve(theme: Theme(), board: board, scheme: .light)
+        XCTAssertEqual(palette.accent, Color(hex: "#3871E1"), "the one board colour a phone would also have chosen")
+        XCTAssertEqual(palette.background, Palette.fallback.background)
+        XCTAssertEqual(palette.card, Palette.fallback.card)
+        XCTAssertEqual(palette.cornerRadius, Palette.fallback.cornerRadius)
+        XCTAssertTrue(palette.followsSystem, "so a list is left to paint its own surface")
+    }
+
+    func testAskingForTheBoardResolvesBothSchemes() throws {
+        let board = try boardTheme()
+        var theme = Theme()
+        theme.appearance = .board
+
+        let dark = Palette.resolve(theme: theme, board: board, scheme: .dark)
+        let light = Palette.resolve(theme: theme, board: board, scheme: .light)
 
         XCTAssertEqual(dark.background, Color(hex: "#26282C"))
         XCTAssertEqual(light.background, Color(hex: "#E9EAEE"))
@@ -30,10 +42,12 @@ final class ThemeTests: XCTestCase {
         XCTAssertNotEqual(dark.background, light.background)
         XCTAssertEqual(dark.accent, light.accent, "this board uses one accent for both")
         XCTAssertEqual(dark.cornerRadius, 8)
+        XCTAssertFalse(dark.followsSystem)
     }
 
     func testAHostOverrideWins() throws {
         var theme = Theme()
+        theme.appearance = .board
         theme.accent = .pink
         theme.cornerRadius = 2
 
@@ -42,6 +56,16 @@ final class ThemeTests: XCTestCase {
         XCTAssertEqual(palette.accent, .pink)
         XCTAssertEqual(palette.cornerRadius, 2)
         XCTAssertEqual(palette.background, Color(hex: "#26282C"), "what was not overridden still comes from the board")
+    }
+
+    func testOneOverriddenSurfaceIsEnoughToStopFollowingTheSystem() throws {
+        var theme = Theme()
+        theme.background = .black
+
+        let palette = Palette.resolve(theme: theme, board: try boardTheme(), scheme: .dark)
+
+        XCTAssertEqual(palette.background, .black)
+        XCTAssertFalse(palette.followsSystem, "a list that painted its own would cover it")
     }
 
     func testABoardWithNoThemeFallsBackToTheSystem() {
@@ -57,8 +81,10 @@ final class ThemeTests: XCTestCase {
                                 accent: "#3871E1", cardBackground: "#FFFFFF", border: "#DDDFE4"),
             font: nil, radius: nil
         )
+        var theme = Theme()
+        theme.appearance = .board
 
-        let palette = Palette.resolve(theme: Theme(), board: broken, scheme: .dark)
+        let palette = Palette.resolve(theme: theme, board: broken, scheme: .dark)
         XCTAssertEqual(palette.background, Palette.fallback.background)
         XCTAssertEqual(palette.accent, Color(hex: "#3871E1"))
         XCTAssertEqual(palette.cornerRadius, Palette.fallback.cornerRadius)

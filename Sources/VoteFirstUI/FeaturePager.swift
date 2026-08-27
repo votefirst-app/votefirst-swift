@@ -8,6 +8,8 @@ final class FeaturePager: ObservableObject {
     @Published private(set) var items: [Feature] = []
     @Published private(set) var total = 0
     @Published private(set) var isLoading = false
+    /// Only while another page is on its way, so a refresh does not also grow a spinner at the foot of the list.
+    @Published private(set) var isPaging = false
     @Published private(set) var failure: VoteFirstError?
     @Published private(set) var hasMore = false
 
@@ -25,6 +27,9 @@ final class FeaturePager: ObservableObject {
     /// Puts away a message about a page that failed while rows were already on screen.
     func clearFailure() { failure = nil }
 
+    /// Waits for the request in flight, so a pull to refresh ends on the rows rather than on the asking.
+    func settle() async { await task?.value }
+
     func reload(_ query: FeatureQuery) {
         self.query = query.page(1)
         task?.cancel()
@@ -40,6 +45,7 @@ final class FeaturePager: ObservableObject {
         // and with an unchanged ticket both answers were appended. The two
         // sibling pagers already took their own ticket; this one did not.
         isLoading = true
+        isPaging = true
         query = query.page(query.page + 1)
         run += 1
         let ticket = run
@@ -65,6 +71,7 @@ final class FeaturePager: ObservableObject {
 
     private func fetch(ticket: Int, replacing: Bool) async {
         isLoading = true
+        isPaging = !replacing
         if replacing { failure = nil }
         do {
             let page = try await client.features(query)
@@ -84,7 +91,10 @@ final class FeaturePager: ObservableObject {
             stepBack(replacing)
             failure = VoteFirstError.shown(error) ?? failure
         }
-        if ticket == run { isLoading = false }
+        if ticket == run {
+            isLoading = false
+            isPaging = false
+        }
     }
 
     /// The page number is raised before the request, so a page that failed was skipped for ever rather than asked for again.

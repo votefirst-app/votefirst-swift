@@ -43,11 +43,16 @@ private struct Themed<Content: View>: View {
     @ViewBuilder var content: (BoardModel) -> Content
 
     var body: some View {
+        let pinned = model.pinnedScheme
+        let palette = Palette.resolve(
+            theme: VoteFirst.theme, board: model.board?.theme, scheme: pinned ?? scheme
+        )
         content(model)
             .environmentObject(model)
-            .environment(\.palette, Palette.resolve(
-                theme: VoteFirst.theme, board: model.board?.theme, scheme: scheme
-            ))
+            .environment(\.palette, palette)
+            // One surface for the whole screen, navigation bar included, or the bar keeps the window's colour while the board carries the project's.
+            .background(palette.background.ignoresSafeArea())
+            .preferredColorScheme(pinned)
             .task {
                 await model.loadIfNeeded()
                 await model.flushPending()
@@ -57,16 +62,37 @@ private struct Themed<Content: View>: View {
 
 /// A public view's outer shell: its title, and navigation to carry it unless the host has some of their own.
 struct Standalone<Content: View>: View {
-    let title: String
+    /// nil leaves the bar empty, because the app around these screens has already said whose board this is.
+    let title: String?
     let navigates: Bool
-    @ViewBuilder var content: () -> Content
+    @ViewBuilder var content: (BoardModel) -> Content
+
+    private var screen: some View {
+        VoteFirstScreen { model in
+            content(model)
+                .navigationTitle(title ?? "")
+                .compactTitle()
+        }
+    }
 
     var body: some View {
         if navigates {
-            content().navigationTitle(title).withNavigation()
+            screen.withNavigation()
         } else {
-            content().navigationTitle(title)
+            screen
         }
+    }
+}
+
+extension View {
+    /// A large title spends a third of a phone on one word, and the board under it is what the reader came for.
+    @ViewBuilder
+    func compactTitle() -> some View {
+        #if os(iOS)
+        navigationBarTitleDisplayMode(.inline)
+        #else
+        self
+        #endif
     }
 }
 

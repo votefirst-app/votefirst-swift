@@ -6,27 +6,27 @@ import XCTest
 private let host = URL(string: "https://example.test")!
 
 final class BoardPreferenceStoreTests: XCTestCase {
-    func testAFreshReaderSeesTheOutcomesAndNotTheWorkingState() {
+    func testAFreshReaderSeesEveryStageTheBoardPublishes() {
         let preferences = BoardPreferences()
         XCTAssertTrue(preferences.shows(.open))
         XCTAssertTrue(preferences.shows(.inProgress))
         XCTAssertTrue(preferences.shows(.done))
-        XCTAssertFalse(preferences.shows(.planned), "in review is the owner's business")
-        XCTAssertFalse(preferences.shows(.denied))
+        XCTAssertTrue(preferences.shows(.planned))
+        XCTAssertTrue(preferences.shows(.denied), "the board's own show_denied decides this one")
         XCTAssertFalse(preferences.shows(.archived))
     }
 
     func testWhatWasTurnedOnSurvivesARelaunch() {
         let project = "preferences-\(UUID().uuidString)"
         var preferences = BoardPreferences()
-        preferences.show(.planned, true)
+        preferences.show(.archived, true)
         preferences.show(.done, false)
         preferences.sort = .new
         PreferenceStore(project: project).save(preferences)
 
         let reopened = PreferenceStore(project: project).load()
         XCTAssertEqual(reopened, preferences)
-        XCTAssertTrue(reopened.shows(.planned))
+        XCTAssertTrue(reopened.shows(.archived))
         XCTAssertFalse(reopened.shows(.done))
         XCTAssertEqual(reopened.sort, .new)
 
@@ -63,11 +63,12 @@ final class BoardStageTests: XCTestCase {
         let model = try makeModel(Body.stagedBoard)
         await model.load()
 
-        XCTAssertEqual(model.shownStages.map(\.name), ["Completed", "In Progress", "Suggestions"])
-
-        model.preferences.show(.planned, true)
         XCTAssertEqual(model.shownStages.map(\.name),
-                       ["Completed", "In Progress", "In Review", "Suggestions"])
+                       ["Completed", "In Progress", "In Review", "Suggestions", "Denied"])
+
+        model.preferences.show(.planned, false)
+        XCTAssertEqual(model.shownStages.map(\.name),
+                       ["Completed", "In Progress", "Suggestions", "Denied"])
     }
 
     func testABoardThatHidesDeniedDoesNotOfferItAtAll() async throws {
@@ -86,6 +87,8 @@ final class BoardStageTests: XCTestCase {
 
         model.preferences.show(.done, false)
         model.preferences.show(.inProgress, false)
+        model.preferences.show(.planned, false)
+        model.preferences.show(.denied, false)
 
         XCTAssertEqual(model.shownStages.map(\.status), [.open])
         XCTAssertTrue(model.isLastShown(.open))

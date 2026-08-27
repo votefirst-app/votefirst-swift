@@ -25,12 +25,18 @@
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<!-- Reaching the Mac by its Bonjour name is a local network lookup, which iOS asks the person about by name. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Connects to the VoteFirst stack running on your Mac.</string>
 	<!-- The only reason this is here: a stack running on this Mac is plain http. The package never ships an exception. -->
 	<key>NSAppTransportSecurity</key>
 	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
 		<key>NSExceptionDomains</key>
 		<dict>
 			<key>localhost</key>

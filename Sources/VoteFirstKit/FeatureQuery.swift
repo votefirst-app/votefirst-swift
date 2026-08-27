@@ -1,5 +1,13 @@
 import Foundation
 
+/// The order a thread is read in. Replies stay oldest first whichever of these is asked for.
+public enum CommentSort: String, Codable, Sendable, CaseIterable {
+    case newest
+    case oldest
+    /// Most liked first, which is the closest a thread gets to what everybody agreed on.
+    case top
+}
+
 public struct FeatureQuery: Sendable, Equatable {
     public enum Sort: String, Codable, Sendable, CaseIterable {
         /// The order the owner arranged, which is what the hosted board draws.

@@ -5,14 +5,14 @@ import VoteFirstKit
 /// The board's columns in the order the owner arranged them, each with the features filed in it.
 public struct RoadmapView: View {
     private let slug: String?
-    private let title: String
+    private let title: String?
     private let navigates: Bool
 
-    public init(board slug: String? = nil, title: String = "Roadmap") {
+    public init(board slug: String? = nil, title: String? = nil) {
         self.init(board: slug, title: title, navigates: true)
     }
 
-    private init(board slug: String?, title: String, navigates: Bool) {
+    private init(board slug: String?, title: String?, navigates: Bool) {
         self.slug = slug
         self.title = title
         self.navigates = navigates
@@ -24,10 +24,8 @@ public struct RoadmapView: View {
     }
 
     public var body: some View {
-        Standalone(title: title, navigates: navigates) {
-            VoteFirstScreen { _ in
-                RoadmapContent(slug: slug)
-            }
+        Standalone(title: title ?? "Roadmap", navigates: navigates) { _ in
+            RoadmapContent(slug: slug)
         }
     }
 }
@@ -44,46 +42,53 @@ struct RoadmapContent: View {
     }
 
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 22) {
-                if let refusal = model.actionFailure {
-                    ActionNotice(failure: refusal) { model.clearFailure() }
+        List {
+            if let refusal = model.actionFailure {
+                Section { ActionNotice(failure: refusal) { model.clearFailure() } }.boardRow(palette)
+            }
+            // Only where there is no board to show. A refresh that failed with
+            // the columns already drawn used to replace every one of them with a
+            // panel, and their pagers went with the view, so recovering refetched
+            // the whole roadmap. The board is still correct; the message goes beside it.
+            if let failure = model.failure, model.board == nil {
+                Section { Notice(failure: failure) { Task { await model.load() } } }.plainRow()
+            } else if let entry {
+                if let failure = model.failure {
+                    Section { ActionNotice(failure: failure) { model.clearLoadFailure() } }.boardRow(palette)
                 }
-                // Only where there is no board to show. A refresh that failed with
-                // the columns already drawn used to replace every one of them with a
-                // panel, and their pagers went with the view, so recovering refetched
-                // the whole roadmap. The board is still correct; the message goes beside it.
-                if let failure = model.failure, model.board == nil {
-                    Notice(failure: failure) { Task { await model.load() } }
-                } else if let entry {
-                    if let failure = model.failure {
-                        ActionNotice(failure: failure) { model.clearLoadFailure() }
-                    }
-                    ForEach(entry.columns) { column in
-                        ColumnSection(scope: entry.kind == .roadmap ? .roadmap : .board(entry.slug),
-                                      column: column,
-                                      client: model.client,
-                                      refreshes: refreshes)
-                    }
-                } else if model.isLoading {
-                    Spinner()
-                } else if model.board != nil {
-                    // The board loaded and this screen's slug names none of its boards, because it was made private or renamed.
+                ForEach(entry.columns) { column in
+                    ColumnSection(scope: entry.kind == .roadmap ? .roadmap : .board(entry.slug),
+                                  column: column,
+                                  client: model.client,
+                                  refreshes: refreshes)
+                }
+            } else if model.isLoading {
+                Section { Spinner() }.plainRow()
+            } else if model.board != nil {
+                // The board loaded and this screen's slug names none of its boards, because it was made private or renamed.
+                Section {
                     Notice(symbol: "square.dashed", title: "This board is not here",
                            detail: "The project may have made it private, or given it a new address.")
                 }
-
-                AboutFooter(showBranding: model.project?.showBranding ?? false, config: VoteFirst.config)
+                .plainRow()
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 12)
+
+            Section {
+                AboutFooter(showBranding: model.project?.showBranding ?? false, config: VoteFirst.config)
+                    .plainRow()
+            }
         }
-        .background(palette.background.ignoresSafeArea())
+        .boardListStyle()
+        .boardSurface(palette)
+        .softScrollEdge()
+        .tint(palette.accent)
         .refreshable {
-            await model.load()
-            // Each column pages itself and reloads only on first appearance, so pulling down refreshed the document and nothing else.
-            refreshes += 1
-            await model.flushPending()
+            await refreshing {
+                // Each column pages itself and reloads only on first appearance, so pulling down refreshed the document and nothing else.
+                refreshes += 1
+                await model.load()
+                await model.flushPending()
+            }
         }
     }
 }
@@ -110,22 +115,7 @@ struct ColumnSection: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Text(column.name)
-                    .font(.title3.weight(.semibold))
-                    .foregroundColor(palette.text)
-                if pager.total > 0 {
-                    Chip(text: "\(pager.total)", tint: Color(hex: column.color) ?? palette.accent)
-                }
-                Spacer()
-                if !column.isVotable {
-                    Label("Closed to votes", systemImage: "lock")
-                        .font(.caption)
-                        .foregroundColor(palette.secondaryText)
-                }
-            }
-
+        Section {
             // A column that failed to load said "Nothing in this column yet." with
             // no error and no way back, which is a false statement about the
             // customer's product. The sibling feed grew both branches; this had neither.
@@ -134,14 +124,12 @@ struct ColumnSection: View {
             } else if pager.isEmpty {
                 Text("Nothing in this column yet.")
                     .font(.subheadline)
-                    .foregroundColor(palette.secondaryText)
+                    .foregroundStyle(palette.secondaryText)
             }
 
             ForEach(pager.items.filter { !model.isHidden($0) }) { feature in
-                NavigationLink(destination: FeatureDetailView(feature: feature)) {
-                    FeatureRow(feature: feature)
-                }
-                .buttonStyle(.plain)
+                // The section heading above says the stage, so every row repeating it says nothing.
+                FeatureRow(feature: feature, showsStage: false)
             }
 
             if pager.isLoading {
@@ -151,7 +139,19 @@ struct ColumnSection: View {
                     .font(.subheadline)
                     .tint(palette.accent)
             }
+        } header: {
+            HStack(spacing: 8) {
+                Text(column.name)
+                if pager.total > 0 {
+                    Text(verbatim: "\(pager.total)").monospacedDigit()
+                }
+                Spacer()
+                if !column.isVotable {
+                    Label("Closed to votes", systemImage: "lock")
+                }
+            }
         }
+        .boardRow(palette)
         .onAppear {
             guard pager.items.isEmpty else { return }
             reload()

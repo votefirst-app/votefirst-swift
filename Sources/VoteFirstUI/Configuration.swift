@@ -9,6 +9,9 @@ public struct Configuration: Sendable, Equatable {
     public var termsURL: URL?
     public var privacyURL: URL?
 
+    /// Hides every view count, whatever the board publishes. Some apps would rather not tell a reader how few people looked.
+    public var showsViewCounts = true
+
     public init() {}
 }
 #endif

@@ -68,7 +68,29 @@ final class WireTests: XCTestCase {
         """.utf8)
 
         let envelope = try Wire.decoder.decode(Envelope<Feature>.self, from: json)
-        XCTAssertNil(try XCTUnwrap(envelope.data).developerResponse)
+        let feature = try XCTUnwrap(envelope.data)
+        XCTAssertNil(feature.developerResponse)
+        XCTAssertFalse(feature.isDenial, "a server too old to say falls back to the status, and this one is open")
+    }
+
+    /// Archiving a declined feature reports it as archived, so the status alone cannot say the answer was a refusal.
+    func testAnArchivedRefusalIsStillARefusal() throws {
+        let json = Data("""
+        {"data":{"id":1,"heading":"x","description":null,
+        "developer_response":"Not aligned with where we are taking this.","response_is_denial":true,
+        "status":"archived",
+        "board":{"id":0,"slug":"roadmap","name":"Roadmap","kind":"roadmap"},
+        "column":{"id":-1,"name":"Archived","color":null},"tags":[],"progress":null,
+        "vote_count":0,"score":0,"score_is_weighted":false,"has_voted":false,
+        "view_count":null,"comment_count":0,"is_pinned":false,"is_approved":true,
+        "target_date":null,"start_date":null,"release":null,"changelog_type":null,
+        "linked_feature":null,"created_at":"2026-08-19T14:09:07Z",
+        "updated_at":"2026-08-19T14:09:07Z"},"meta":null,"error":null}
+        """.utf8)
+
+        let feature = try XCTUnwrap(try Wire.decoder.decode(Envelope<Feature>.self, from: json).data)
+        XCTAssertEqual(feature.status, .archived)
+        XCTAssertTrue(feature.isDenial)
     }
 
     func testTimestampsAreUTC() throws {

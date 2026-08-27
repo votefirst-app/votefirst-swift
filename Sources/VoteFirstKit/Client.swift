@@ -240,8 +240,13 @@ public actor VoteFirstClient {
         try await send(.get, "features/\(id)")
     }
 
-    public func comments(featureID: Int, page: Int = 1, perPage: Int = 20) async throws -> Page<Comment> {
-        try await sendPage(.get, "features/\(featureID)/comments", query: Self.pageItems(page, perPage))
+    public func comments(featureID: Int, page: Int = 1, perPage: Int = 20,
+                         sort: CommentSort = .newest) async throws -> Page<Comment> {
+        var query = Self.pageItems(page, perPage)
+        if sort != .newest {
+            query.append(URLQueryItem(name: "sort", value: sort.rawValue))
+        }
+        return try await sendPage(.get, "features/\(featureID)/comments", query: query)
     }
 
     public func changelog(page: Int = 1, perPage: Int = 20) async throws -> Page<Release> {

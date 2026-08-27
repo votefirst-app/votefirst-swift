@@ -101,7 +101,7 @@ public init(project: String,
 | `signIn(ssoToken:)`, `signOut()`, `forget()` | As on the façade |
 | `board()` | The board document. Also what resolves the slug |
 | `features(_:)`, `feature(id:)` | Features |
-| `comments(featureID:page:perPage:)` | One page of comments |
+| `comments(featureID:page:perPage:sort:)` | One page of comments, newest, oldest or most liked |
 | `changelog(page:perPage:)`, `release(id:)` | Releases |
 | `messages(page:perPage:)`, `dismiss(messageID:)` | The owner's messages, and putting one away |
 | `suggest(heading:description:)` | Files a suggestion |
@@ -213,7 +213,7 @@ What the owner publishes. Every one of these is a `Bool` except the last.
 | `allowComments` | `allow_comments` | |
 | `allowSuggestions` | `allow_suggestions` | |
 | `scoreIsWeighted` | `score_is_weighted` | Whether `score` is the weighted number or the plain count |
-| `defaultMode` | `default_mode` | `"dark"` or `"light"`, what the board's own page opens in |
+| `defaultMode` | `default_mode` | `"dark"` or `"light"`, what the board's own page opens in, and what the screens open in when `Theme.appearance` is `.board` |
 
 ## Capabilities
 
@@ -254,7 +254,8 @@ writes it, `"8px"`. The built in views read all of it for you; a custom interfac
 | `id` | `Int` | `id` | |
 | `heading` | `String` | `heading` | 254 characters at most |
 | `description` | `String?` | `description` | Null when empty. 2000 characters at most |
-| `developerResponse` | `String?` | `developer_response` | The project owner's own answer to this feature. Null when there is none. A feature whose `status` is `.denied` calls the same text its denial reason |
+| `developerResponse` | `String?` | `developer_response` | The project owner's own answer to this feature. Null when there is none |
+| `responseIsDenial` | `Bool?` | `response_is_denial` | Whether that answer is a refusal. Nil from a server older than the field; read `isDenial`, which falls back to the status |
 | `status` | `FeatureStatus` | `status` | |
 | `board` | `BoardRef` | `board` | Which board it is filed on |
 | `column` | `ColumnRef` | `column` | Which column of it |
@@ -277,11 +278,15 @@ writes it, `"8px"`. The built in views read all of it for you; a custom interfac
 | `updatedAt` | `Date` | `updated_at` | Not moved by somebody looking at it |
 
 ```swift
+public var isDenial: Bool
 public func applying(_ result: VoteResult) -> Feature
 ```
 
-The same feature carrying the vote the server just recorded. A result for another id is
-ignored. A result with no count leaves the count alone.
+`isDenial` says whether the owner's answer turned this feature down, which the status alone
+cannot: archiving a declined feature reports it as archived and takes the refusal with it.
+
+`applying` returns the same feature carrying the vote the server just recorded. A result for
+another id is ignored. A result with no count leaves the count alone.
 
 `FeatureRef` and `ReleaseRef` are the two shorthands: an `id` with a `heading`, and an `id`
 with a `name`.
@@ -313,7 +318,7 @@ because an owner can rename a column and the status stays put.
 | `featureID` | `Int` | `feature_id` | |
 | `content` | `String` | `content` | 2000 characters at most |
 | `authorName` | `String` | `author_name` | A generated handle, or a real name for a signed in voter |
-| `authorRole` | `String?` | `author_role` | Set when the author is on the project's own team |
+| `authorRole` | `String?` | `author_role` | `"owner"` or `"editor"`, set when the author speaks for the project. Null for everybody else, project members who can only read included |
 | `isOwn` | `Bool` | `is_own` | Whether the voter on this request wrote it. What tells you it can be deleted |
 | `likeCount` | `Int` | `like_count` | |
 | `hasLiked` | `Bool` | `has_liked` | |
@@ -528,7 +533,8 @@ app to declare it. See [Privacy](Privacy.md).
 
 `Theme` is your overrides, `Palette` is what the views draw with once the overrides, the
 board's palette and the system colours have been laid over one another, and `Configuration`
-is the support address and the two links. All three are in [The screens](Views.md).
+is the support address, the two links and the view count switch. All three are in
+[The screens](Views.md).
 
 ## What is on disk
 

@@ -48,13 +48,13 @@ Swift Package Manager. In Xcode, File → Add Package Dependencies, and paste th
 URL. Or in a `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/votefirst-app/votefirst-swift", from: "0.2.0")
+.package(url: "https://github.com/votefirst-app/votefirst-swift", from: "0.3.0")
 ```
 
 While the view API settles, depend on it up to the next minor version:
 
 ```swift
-.package(url: "https://github.com/votefirst-app/votefirst-swift", .upToNextMinor(from: "0.2.0"))
+.package(url: "https://github.com/votefirst-app/votefirst-swift", .upToNextMinor(from: "0.3.0"))
 ```
 
 iOS 15 and macOS 12 or later. No dependencies.

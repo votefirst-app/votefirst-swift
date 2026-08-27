@@ -22,7 +22,7 @@ In a `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/votefirst-app/votefirst-swift", from: "0.2.0")
+    .package(url: "https://github.com/votefirst-app/votefirst-swift", from: "0.3.0")
 ],
 targets: [
     .target(name: "MyApp", dependencies: [
@@ -31,7 +31,7 @@ targets: [
 ]
 ```
 
-While the view API settles, `.upToNextMinor(from: "0.2.0")` is the safer requirement. The
+While the view API settles, `.upToNextMinor(from: "0.3.0")` is the safer requirement. The
 package is 0.x, so a minor bump can change the views.
 
 | | |

@@ -252,7 +252,7 @@
 			repositoryURL = "https://github.com/votefirst-app/votefirst-swift";
 			requirement = {
 				kind = upToNextMinorVersion;
-				minimumVersion = 0.2.2;
+				minimumVersion = 0.3.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

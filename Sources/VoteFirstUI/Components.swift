@@ -2,26 +2,7 @@
 import SwiftUI
 import VoteFirstKit
 
-struct Card<Content: View>: View {
-    @Environment(\.palette) private var palette
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        content
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: palette.cornerRadius, style: .continuous)
-                    .fill(palette.card)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: palette.cornerRadius, style: .continuous)
-                    .strokeBorder(palette.border, lineWidth: 1)
-            )
-    }
-}
-
-/// The owner's answer, pinned under the request and tinted from the project's accent; there is no declined variant, as on the hosted board.
+/// The owner's answer, pinned under the request; a refusal says so, in the colour the system uses for one.
 struct ResponseNote: View {
     @Environment(\.palette) private var palette
     let text: String
@@ -29,28 +10,22 @@ struct ResponseNote: View {
     var lineLimit: Int?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(isDenial ? "Denial reason" : "Developer response")
-                .font(.caption2.weight(.semibold))
-                .foregroundColor(palette.accent)
+        let tint = isDenial ? Color.red : palette.accent
+        VStack(alignment: .leading, spacing: 5) {
+            Text(isDenial ? "Not going ahead" : "From the team")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(tint)
             Text(text)
-                .font(.caption)
+                .font(.footnote)
+                .foregroundStyle(palette.text)
                 .lineSpacing(2)
-                .foregroundColor(palette.text)
                 .lineLimit(lineLimit)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .background(
-            RoundedRectangle(cornerRadius: palette.cornerRadius, style: .continuous)
-                .fill(palette.accent.opacity(0.10))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: palette.cornerRadius, style: .continuous)
-                .strokeBorder(palette.accent.opacity(0.28), lineWidth: 1)
-        )
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+        .background(tint.opacity(0.10), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
 
@@ -66,10 +41,28 @@ struct Chip: View {
             .lineLimit(1)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
-            .foregroundColor(tint ?? palette.secondaryText)
-            .background(
-                Capsule().fill((tint ?? palette.secondaryText).opacity(0.12))
-            )
+            .foregroundStyle(tint ?? palette.secondaryText)
+            .background((tint ?? palette.secondaryText).opacity(0.14), in: Capsule())
+    }
+}
+
+/// The stage on a list row, where a filled chip on every row is the loudest thing on the screen and says the least.
+struct StageLabel: View {
+    @Environment(\.palette) private var palette
+    let column: ColumnRef
+    var status: FeatureStatus?
+
+    var body: some View {
+        let tint = Color(hex: column.color) ?? StageTag.tint(status) ?? palette.accent
+        HStack(spacing: 5) {
+            Circle()
+                .fill(tint)
+                .frame(width: 7, height: 7)
+            Text(column.name)
+                .fontWeight(.medium)
+                .foregroundStyle(tint)
+                .lineLimit(1)
+        }
     }
 }
 
@@ -84,50 +77,43 @@ struct StageTag: View {
              tint: Color(hex: column.color) ?? Self.tint(status) ?? palette.accent)
     }
 
-    /// Most boards never set a column colour, so the chip falls back to what the stage means.
+    /// Most boards never set a column colour, so the chip falls back to what the stage means, in the system's own colours.
     static func tint(_ status: FeatureStatus?) -> Color? {
         switch status {
-        case .some(.done): return Color(red: 0.24, green: 0.70, blue: 0.44)
-        case .some(.inProgress): return Color(red: 0.20, green: 0.55, blue: 0.95)
-        case .some(.planned): return Color(red: 0.61, green: 0.45, blue: 0.93)
-        case .some(.denied): return Color(red: 0.85, green: 0.33, blue: 0.31)
+        case .some(.done): return .green
+        case .some(.inProgress): return .blue
+        case .some(.planned): return .purple
+        case .some(.denied): return .red
+        case .some(.archived): return .gray
         default: return nil
         }
     }
 }
 
-/// A number worth reading but not tapping, drawn at the vote button's height so the two read as a pair.
-struct CountPill: View {
+/// A number worth reading but not tapping: views, comments, the month something is due.
+struct Stat: View {
     @Environment(\.palette) private var palette
     let symbol: String
-    let count: Int
+    let value: String
     let label: String
 
+    // A Label rather than this stack dropped its title and drew the icon alone once the row asked it for its ideal width.
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 4) {
             Image(systemName: symbol)
-                .font(.system(size: 13, weight: .semibold))
-            Text(verbatim: "\(count)")
-                .font(.subheadline.weight(.semibold))
-                .monospacedDigit()
+            Text(value).monospacedDigit()
         }
-        .foregroundColor(palette.secondaryText)
-        .padding(.horizontal, 14)
-        .frame(height: 46)
-        .background(
-            RoundedRectangle(cornerRadius: palette.cornerRadius, style: .continuous)
-                .fill(palette.card)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: palette.cornerRadius, style: .continuous)
-                .strokeBorder(palette.border, lineWidth: 1)
-        )
+        .foregroundStyle(palette.secondaryText)
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
-        .accessibilityValue("\(count)")
+        .accessibilityValue(value)
     }
 }
 
 struct VoteButton: View {
+    /// Wide enough for four digits at the text size a row uses, and the width every hairline beside one is measured from.
+    nonisolated static let width: CGFloat = 48
+
     @Environment(\.palette) private var palette
     let count: Int?
     let hasVoted: Bool
@@ -137,43 +123,48 @@ struct VoteButton: View {
     var body: some View {
         if isEnabled {
             Button(action: action) {
-                VStack(spacing: 1) {
-                    Image(systemName: "chevron.up")
-                        .font(.system(size: 11, weight: .bold))
-                    if let count {
-                        Text(verbatim: "\(count)")
-                            .font(.subheadline.weight(.semibold))
-                            .monospacedDigit()
-                    }
-                }
-                .frame(minWidth: 46, minHeight: 46)
-                .foregroundColor(hasVoted ? .white : palette.accent)
-                .background(
-                    RoundedRectangle(cornerRadius: palette.cornerRadius, style: .continuous)
-                        .fill(hasVoted ? palette.accent : palette.accent.opacity(0.12))
-                )
+                stack
+                    .foregroundStyle(hasVoted ? Color.white : palette.accent)
+                    // Untinted until it is pressed, because clear glass is what the system puts over a list.
+                    .glassBackground(shape: shape,
+                                     tint: hasVoted ? palette.accent : nil,
+                                     palette: palette)
             }
             .buttonStyle(.plain)
-            .animation(.easeOut(duration: 0.13), value: hasVoted)
+            .animation(.spring(response: 0.32, dampingFraction: 0.72), value: hasVoted)
+            .tapFeedback(on: hasVoted)
             .accessibilityLabel(hasVoted ? "Remove your upvote" : "Upvote")
             .accessibilityValue(count.map { "\($0) votes" } ?? "")
         } else {
-            settled
+            // The same shape in the same place, in grey: a closed stage still has a number worth reading.
+            stack
+                .foregroundStyle(palette.secondaryText.opacity(0.7))
+                .glassBackground(shape: shape,
+                                 tint: palette.secondaryText.opacity(0.10),
+                                 palette: palette,
+                                 isInteractive: false)
+                // A list row is a link behind this, and a vote nobody can cast must not open the feature instead.
+                .contentShape(shape)
+                .onTapGesture {}
+                .accessibilityLabel(count.map { "\($0) votes, voting closed" } ?? "Voting closed")
         }
     }
 
-    /// A closed stage still has a number worth reading, and a button at forty percent reads as broken rather than closed.
-    private var settled: some View {
-        Text(verbatim: count.map { "\($0)" } ?? "")
-            .font(.subheadline.weight(.semibold))
-            .monospacedDigit()
-            .foregroundColor(palette.secondaryText)
-            .frame(minWidth: 46, minHeight: 46)
-            .background(
-                RoundedRectangle(cornerRadius: palette.cornerRadius, style: .continuous)
-                    .fill(palette.border.opacity(0.35))
-            )
-            .accessibilityLabel(count.map { "\($0) votes, voting closed" } ?? "Voting closed")
+    private var shape: Capsule { Capsule(style: .continuous) }
+
+    private var stack: some View {
+        VStack(spacing: 1) {
+            Image(systemName: "chevron.up")
+                .font(.system(size: 11, weight: .bold))
+                .symbolBounce(on: hasVoted)
+            if let count {
+                Text(verbatim: "\(count)")
+                    .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
+                    .rollingNumber()
+            }
+        }
+        .frame(minWidth: Self.width, minHeight: 48)
     }
 }
 
@@ -188,26 +179,28 @@ struct Notice: View {
     var body: some View {
         VStack(spacing: 10) {
             Image(systemName: symbol)
-                .font(.system(size: 26))
-                .foregroundColor(palette.secondaryText)
+                .font(.system(size: 30))
+                .foregroundStyle(palette.secondaryText)
             Text(title)
                 .font(.headline)
-                .foregroundColor(palette.text)
+                .foregroundStyle(palette.text)
                 .multilineTextAlignment(.center)
             if let detail {
                 Text(detail)
                     .font(.subheadline)
-                    .foregroundColor(palette.secondaryText)
+                    .foregroundStyle(palette.secondaryText)
                     .multilineTextAlignment(.center)
             }
             if let retry {
                 Button("Try again", action: retry)
                     .buttonStyle(.bordered)
+                    .capsuleButton()
                     .tint(palette.accent)
+                    .padding(.top, 4)
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(28)
+        .padding(.vertical, 32)
     }
 }
 
@@ -233,7 +226,8 @@ struct ActionNotice: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: "exclamationmark.circle")
+            Image(systemName: "exclamationmark.circle.fill")
+                .foregroundStyle(.orange)
             Text(failure.readerDescription)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
@@ -241,14 +235,10 @@ struct ActionNotice: View {
                 Image(systemName: "xmark")
             }
             .buttonStyle(.plain)
+            .foregroundStyle(palette.secondaryText)
         }
         .font(.footnote)
-        .foregroundColor(palette.text)
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(palette.card)
-        .cornerRadius(10)
-        .overlay(RoundedRectangle(cornerRadius: 10).stroke(palette.border, lineWidth: 1))
+        .foregroundStyle(palette.text)
     }
 }
 
@@ -271,6 +261,11 @@ struct AboutFooter: View {
     var body: some View {
         let links = links
         VStack(spacing: 8) {
+            if let voters = model.project?.voterCount, voters > 0 {
+                Text(voters == 1 ? "1 person has voted here" : "\(voters) people have voted here")
+                    .font(.caption)
+                    .foregroundStyle(palette.secondaryText)
+            }
             HStack(spacing: 14) {
                 ForEach(links, id: \.title) { link in
                     Link(link.title, destination: link.url)
@@ -278,7 +273,7 @@ struct AboutFooter: View {
                 if !model.safety.isEmpty {
                     Button("Hidden") { showingHidden = true }
                         .buttonStyle(.plain)
-                        .foregroundColor(palette.accent)
+                        .foregroundStyle(palette.accent)
                 }
             }
             .font(.footnote)
@@ -286,15 +281,16 @@ struct AboutFooter: View {
             if showBranding {
                 Text("Powered by VoteFirst")
                     .font(.caption)
-                    .foregroundColor(palette.secondaryText)
+                    .foregroundStyle(palette.secondaryText)
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 18)
+        .padding(.vertical, 12)
         .sheet(isPresented: $showingHidden) {
             HiddenSheet()
                 .environmentObject(model)
                 .environment(\.palette, palette)
+                .preferredColorScheme(model.pinnedScheme)
         }
     }
 
@@ -321,6 +317,11 @@ extension Date {
     @MainActor
     var relativeToNow: String {
         Date.relative.localizedString(for: self, relativeTo: Date())
+    }
+
+    /// A month and a year, which is as precise as a roadmap date is ever worth reading.
+    var monthAndYear: String {
+        formatted(.dateTime.month(.abbreviated).year())
     }
 }
 #endif

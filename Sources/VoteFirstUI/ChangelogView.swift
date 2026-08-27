@@ -4,14 +4,14 @@ import VoteFirstKit
 
 /// What shipped, newest first, with the features each release carried.
 public struct ChangelogView: View {
-    private let title: String
+    private let title: String?
     private let navigates: Bool
 
-    public init(title: String = "What's new") {
+    public init(title: String? = nil) {
         self.init(title: title, navigates: true)
     }
 
-    private init(title: String, navigates: Bool) {
+    private init(title: String?, navigates: Bool) {
         self.title = title
         self.navigates = navigates
     }
@@ -22,10 +22,8 @@ public struct ChangelogView: View {
     }
 
     public var body: some View {
-        Standalone(title: title, navigates: navigates) {
-            VoteFirstScreen { model in
-                ChangelogContent(client: model.client)
-            }
+        Standalone(title: title ?? "What's new", navigates: navigates) { model in
+            ChangelogContent(client: model.client)
         }
     }
 }
@@ -40,80 +38,103 @@ struct ChangelogContent: View {
     }
 
     var body: some View {
-        ScrollView {
-            LazyVStack(spacing: 12) {
-                if let failure = releases.failure, releases.items.isEmpty {
-                    Notice(failure: failure) { releases.reload() }
-                } else if releases.items.isEmpty && !releases.isLoading {
+        List {
+            if let failure = releases.failure, releases.items.isEmpty {
+                Section { Notice(failure: failure) { releases.reload() } }.plainRow()
+            } else if releases.items.isEmpty && !releases.isLoading {
+                Section {
                     Notice(symbol: "shippingbox", title: "Nothing has shipped yet",
                            detail: "Releases show up here as they go out.")
                 }
-
-                ForEach(releases.items) { release in
-                    NavigationLink(destination: ReleaseContent(release: release)) {
-                        ReleaseRow(release: release)
-                    }
-                    .buttonStyle(.plain)
-                    .onAppear { releases.loadMoreIfNeeded(after: release) }
-                }
-
-                // A page that failed with releases already on screen said nothing at all; the feed grew this branch and the changelog never did.
-                if let paging = releases.failure, !releases.items.isEmpty {
-                    ActionNotice(failure: paging) { releases.clearFailure() }
-                }
-
-                if releases.isLoading { Spinner() }
-
-                AboutFooter(showBranding: model.project?.showBranding ?? false, config: VoteFirst.config)
+                .plainRow()
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 12)
+
+            if !releases.items.isEmpty {
+                Section {
+                    ForEach(releases.items) { release in
+                        NavigationLink(destination: ReleaseContent(release: release)) {
+                            ReleaseRow(release: release)
+                        }
+                        .onAppear { releases.loadMoreIfNeeded(after: release) }
+                    }
+                }
+                .boardRow(palette)
+            }
+
+            // A page that failed with releases already on screen said nothing at all; the feed grew this branch and the changelog never did.
+            if let paging = releases.failure, !releases.items.isEmpty {
+                Section { ActionNotice(failure: paging) { releases.clearFailure() } }.boardRow(palette)
+            }
+
+            if releases.isLoading {
+                Section { Spinner() }.plainRow()
+            }
+
+            Section {
+                AboutFooter(showBranding: model.project?.showBranding ?? false, config: VoteFirst.config)
+                    .plainRow()
+            }
         }
-        .background(palette.background.ignoresSafeArea())
-        .refreshable { releases.reload() }
+        .boardListStyle()
+        .boardSurface(palette)
+        .softScrollEdge()
+        .tint(palette.accent)
+        .refreshable {
+            await refreshing {
+                releases.reload()
+                await releases.settle()
+            }
+        }
         .onAppear { if releases.items.isEmpty { releases.reload() } }
     }
 }
 
 struct ReleaseRow: View {
+    @EnvironmentObject private var model: BoardModel
     @Environment(\.palette) private var palette
     let release: Release
 
     var body: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
-                    Text(release.name)
-                        .font(.headline)
-                        .foregroundColor(palette.text)
-                    if release.isFeatured {
-                        Chip(text: "Featured", tint: palette.accent)
-                    }
-                    Spacer()
-                    if let published = release.publishedAt {
-                        Text(published.relativeToNow)
-                            .font(.caption)
-                            .foregroundColor(palette.secondaryText)
-                    }
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 8) {
+                Text(release.name)
+                    .font(.callout.weight(.semibold))
+                    .foregroundColor(palette.text)
+                if release.isFeatured {
+                    Chip(text: "Featured", tint: palette.accent)
                 }
-
-                if let body = release.body, !body.isEmpty {
-                    Text(body.firstProse)
-                        .font(.subheadline)
-                        .foregroundColor(palette.secondaryText)
-                        .lineLimit(3)
-                        .multilineTextAlignment(.leading)
-                }
-
-                if !release.features.isEmpty {
-                    Text(release.features.count == 1
-                         ? "1 feature"
-                         : "\(release.features.count) features")
+                Spacer(minLength: 8)
+                if let published = release.publishedAt {
+                    Text(published.relativeToNow)
                         .font(.caption)
                         .foregroundColor(palette.secondaryText)
                 }
             }
+
+            if let body = release.body, !body.isEmpty {
+                // The summary is markdown like the release itself, and the list drew its asterisks.
+                Text(body.firstProse.inlineMarkdown)
+                    .font(.footnote)
+                    .foregroundColor(palette.secondaryText)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+            }
+
+            HStack(spacing: 12) {
+                if !release.features.isEmpty {
+                    Text(release.features.count == 1
+                         ? "1 feature"
+                         : "\(release.features.count) features")
+                }
+                if model.showsViews, let views = release.viewCount, views > 0 {
+                    Stat(symbol: "eye", value: "\(views)", label: "Views")
+                }
+            }
+            .font(.caption)
+            .foregroundStyle(palette.secondaryText)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.vertical, 4)
     }
 }
 
@@ -137,54 +158,57 @@ struct ReleaseContent: View {
     let release: Release
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+        List {
+            Section {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(release.name)
-                        .font(.title2.weight(.semibold))
-                        .foregroundColor(palette.text)
+                    HStack(spacing: 8) {
+                        Text(release.name)
+                            .font(.title2.weight(.semibold))
+                            .foregroundStyle(palette.text)
+                        if release.isFeatured { Chip(text: "Featured", tint: palette.accent) }
+                    }
                     if let published = release.publishedAt {
                         Text(published.formatted(date: .abbreviated, time: .omitted))
                             .font(.subheadline)
-                            .foregroundColor(palette.secondaryText)
+                            .foregroundStyle(palette.secondaryText)
                     }
                 }
+                .padding(.vertical, 4)
 
                 if let body = release.body, !body.isEmpty {
-                    MarkdownText(source: body)
-                        .font(.body)
+                    MarkdownText(source: body).font(.body)
                 }
+            }
+            .boardRow(palette)
 
-                if !release.features.isEmpty {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("In this release")
-                            .font(.headline)
-                            .foregroundColor(palette.text)
-                        ForEach(release.features) { feature in
-                            Card {
-                                HStack(spacing: 8) {
-                                    if let kind = feature.changelogType {
-                                        Chip(text: kind.capitalized, tint: palette.accent)
-                                    }
-                                    Text(feature.heading)
-                                        .font(.subheadline)
-                                        .foregroundColor(palette.text)
-                                    Spacer(minLength: 0)
-                                    if let votes = feature.voteCount {
-                                        Text("\(votes)")
-                                            .font(.caption)
-                                            .monospacedDigit()
-                                            .foregroundColor(palette.secondaryText)
-                                    }
-                                }
+            if !release.features.isEmpty {
+                Section("In this release") {
+                    ForEach(release.features) { feature in
+                        HStack(spacing: 8) {
+                            if let kind = feature.changelogType {
+                                Chip(text: kind.capitalized, tint: palette.accent)
+                            }
+                            Text(feature.heading)
+                                .font(.subheadline)
+                                .foregroundStyle(palette.text)
+                            Spacer(minLength: 0)
+                            if let votes = feature.voteCount {
+                                Text("\(votes)")
+                                    .font(.caption)
+                                    .monospacedDigit()
+                                    .foregroundStyle(palette.secondaryText)
                             }
                         }
                     }
                 }
+                .boardRow(palette)
             }
-            .padding(16)
         }
-        .background(palette.background.ignoresSafeArea())
+        .boardListStyle()
+        .boardSurface(palette)
+        .softScrollEdge()
+        .navigationTitle(release.name)
+        .compactTitle()
     }
 }
 
@@ -224,6 +248,9 @@ final class ReleasePager: ObservableObject {
 
     /// Puts away a message about a page that failed while releases were already on screen.
     func clearFailure() { failure = nil }
+
+    /// Waits for the request in flight, so a pull to refresh ends on the releases rather than on the asking.
+    func settle() async { await task?.value }
 
     private func fetch(ticket: Int, replacing: Bool) async {
         isLoading = true

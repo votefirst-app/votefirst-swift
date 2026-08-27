@@ -56,6 +56,22 @@ final class RequestTests: XCTestCase {
         XCTAssertNil(request.idempotencyKey)
     }
 
+    /// The default order is the server's own, so asking for it names nothing and the request stays cacheable.
+    func testTheThreadOnlyNamesAnOrderItAskedToChange() async throws {
+        let page = #"{"data":[],"meta":{"page":1,"per_page":20,"total":0,"total_pages":0,"has_more":false},"error":null}"#
+        let transport = StubTransport(always: .ok(page))
+        let client = try makeClient(transport)
+
+        _ = try await client.comments(featureID: 7)
+        _ = try await client.comments(featureID: 7, sort: .top)
+
+        let orders = transport.requests.map { request -> String? in
+            let items = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)?.queryItems ?? []
+            return items.first { $0.name == "sort" }?.value
+        }
+        XCTAssertEqual(orders, [nil, "top"])
+    }
+
     func testAHeldTokenIsPresentedAndRenewed() async throws {
         let store = InMemoryTokenStore()
         store.setToken("tok_held", forProject: "demo-product")

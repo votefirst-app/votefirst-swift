@@ -5,17 +5,28 @@ import VoteFirstKit
 /// A suggestion is held for the owner before anyone sees it, so this ends in a confirmation and never opens the feature.
 public struct SubmitView: View {
     private let onSubmitted: (() -> Void)?
+    private let navigates: Bool
 
     public init() {
-        self.onSubmitted = nil
+        self.init(onSubmitted: nil, navigates: true)
     }
 
     init(onSubmitted: @escaping () -> Void) {
+        self.init(onSubmitted: onSubmitted, navigates: true)
+    }
+
+    private init(onSubmitted: (() -> Void)?, navigates: Bool) {
         self.onSubmitted = onSubmitted
+        self.navigates = navigates
+    }
+
+    /// The same form for a screen that already has navigation of its own.
+    public var inline: SubmitView {
+        SubmitView(onSubmitted: onSubmitted, navigates: false)
     }
 
     public var body: some View {
-        VoteFirstScreen { model in
+        Standalone(title: "Suggest a feature", navigates: navigates) { _ in
             SubmitContent(onSubmitted: onSubmitted)
         }
     }
@@ -40,77 +51,80 @@ struct SubmitContent: View {
     private let detailLimit = 2000
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                if let submitted {
-                    confirmation(submitted)
-                } else if queued {
-                    queuedConfirmation
-                } else {
-                    form
+        Form {
+            if let submitted {
+                confirmation(submitted)
+            } else if queued {
+                queuedConfirmation
+            } else {
+                form
+            }
+        }
+        .boardListStyle()
+        .boardSurface(palette)
+        .toolbar {
+            ToolbarItem(placement: .cancellationAction) {
+                if submitted == nil, !queued {
+                    Button("Cancel") { dismiss() }
                 }
             }
-            .padding(18)
+            ToolbarItem(placement: .confirmationAction) {
+                if submitted != nil || queued {
+                    Button("Done") { dismiss() }
+                } else if isSending {
+                    ProgressView()
+                } else {
+                    Button("Send") { send() }.disabled(!canSend)
+                }
+            }
         }
-        .background(palette.background.ignoresSafeArea())
+        .tint(palette.accent)
     }
 
     @ViewBuilder
     private var form: some View {
-        Text("Suggest a feature")
-            .font(.title2.weight(.semibold))
-            .foregroundColor(palette.text)
-
         if model.isBanned {
-            Notice(symbol: "hand.raised", title: "You cannot write here",
-                   detail: "This project has stopped you writing. You can still read and vote.")
+            Section {
+                Notice(symbol: "hand.raised", title: "You cannot write here",
+                       detail: "This project has stopped you writing. You can still read and vote.")
+            }
+            .plainRow()
         } else {
-            VStack(alignment: .leading, spacing: 6) {
-                Field(text: $heading, placeholder: "What should we build?")
+            Section {
+                ProseField(placeholder: "What should we build?", text: $heading)
                     .focused($headingFocused)
-                Counter(count: heading.count, limit: headingLimit)
+            } header: {
+                Text("The idea")
+            } footer: {
+                // An empty field counting to a limit nobody is near is one more number on a form.
+                if !heading.isEmpty { Counter(count: heading.count, limit: headingLimit) }
             }
+            .boardRow(palette)
 
-            VStack(alignment: .leading, spacing: 6) {
-                GrowingTextField(text: $detail, placeholder: "Why does it matter to you?", minHeight: 120)
-                Counter(count: detail.count, limit: detailLimit)
-            }
-
-            if let failure {
-                // readerDescription, not the server's own sentence, which names routes and headers under a form a customer is looking at.
-                Text(failure.readerDescription)
-                    .font(.footnote)
-                    .foregroundColor(.red)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            Button(action: send) {
-                if isSending {
-                    ProgressView().frame(maxWidth: .infinity)
-                } else {
-                    Text("Send it")
-                        .frame(maxWidth: .infinity)
+            Section {
+                ProseField(placeholder: "Why does it matter to you?", text: $detail, minLines: 5)
+            } header: {
+                Text("Why it matters")
+            } footer: {
+                VStack(alignment: .leading, spacing: 6) {
+                    if !detail.isEmpty { Counter(count: detail.count, limit: detailLimit) }
+                    if let failure {
+                        // readerDescription, not the server's own sentence, which names routes and headers under a form a customer is looking at.
+                        Text(failure.readerDescription)
+                            .foregroundStyle(.red)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text("An owner reads every suggestion before it appears on the board.")
                 }
             }
-            .buttonStyle(.borderedProminent)
-            .tint(palette.accent)
-            .disabled(!canSend)
-
-            Text("An owner reads every suggestion before it appears on the board.")
-                .font(.caption)
-                .foregroundColor(palette.secondaryText)
+            .boardRow(palette)
         }
-
-        Button("Cancel") { dismiss() }
-            .buttonStyle(.plain)
-            .foregroundColor(palette.secondaryText)
-            .frame(maxWidth: .infinity)
-            .padding(.top, 4)
     }
 
     /// The suggestion is in the outbox rather than on the board, which is not a failure and must not read as one.
     @ViewBuilder
     private var queuedConfirmation: some View {
+        Section {
         VStack(spacing: 14) {
             Image(systemName: "clock.arrow.circlepath")
                 .font(.system(size: 40))
@@ -124,41 +138,34 @@ struct SubmitContent: View {
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 20)
+        .padding(.vertical, 20)
+        }
+        .plainRow()
     }
 
     private func confirmation(_ feature: Feature) -> some View {
-        VStack(spacing: 14) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 40))
-                .foregroundColor(palette.accent)
-            Text("Thanks, it is with the team")
-                .font(.title3.weight(.semibold))
-                .foregroundColor(palette.text)
-            Text("An owner reads it before it goes on the board, so it is not there yet.")
-                .font(.subheadline)
-                .foregroundColor(palette.secondaryText)
-                .multilineTextAlignment(.center)
-
-            Card {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(feature.heading)
-                        .font(.headline)
-                        .foregroundColor(palette.text)
-                    if let description = feature.description, !description.isEmpty {
-                        Text(description)
-                            .font(.subheadline)
-                            .foregroundColor(palette.secondaryText)
-                    }
-                }
+        Section {
+            VStack(spacing: 14) {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 44))
+                    .foregroundStyle(palette.accent)
+                Text("Thanks, it is with the team")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(palette.text)
+                Text("An owner reads it before it goes on the board, so it is not there yet.")
+                    .font(.subheadline)
+                    .foregroundStyle(palette.secondaryText)
+                    .multilineTextAlignment(.center)
+                Text(feature.heading)
+                    .font(.headline)
+                    .foregroundStyle(palette.text)
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 4)
             }
-
-            Button("Done") { dismiss() }
-                .buttonStyle(.borderedProminent)
-                .tint(palette.accent)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 20)
         }
-        .frame(maxWidth: .infinity)
-        .padding(.top, 20)
+        .plainRow()
     }
 
     /// The server requires both, so the button knows it too rather than spending a round trip to say so.
@@ -193,28 +200,6 @@ struct SubmitContent: View {
             }
             isSending = false
         }
-    }
-}
-
-struct Field: View {
-    @Environment(\.palette) private var palette
-    @Binding var text: String
-    let placeholder: String
-
-    var body: some View {
-        TextField(placeholder, text: $text)
-            .textFieldStyle(.plain)
-            .foregroundColor(palette.text)
-            .padding(.horizontal, 12)
-            .padding(.vertical, 11)
-            .background(
-                RoundedRectangle(cornerRadius: palette.cornerRadius, style: .continuous)
-                    .fill(palette.card)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: palette.cornerRadius, style: .continuous)
-                    .strokeBorder(palette.border, lineWidth: 1)
-            )
     }
 }
 
