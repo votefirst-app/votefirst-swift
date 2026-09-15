@@ -16,6 +16,10 @@ VoteFirst.FeedbackView()
 That is the whole of it. The board brings its own navigation, so it works on a tab, in a
 sheet or on its own, with nothing to wrap it in.
 
+The board and the changelog this package draws are the same ones your customers already use
+on the web, and [what VoteFirst connects to, including this package and the REST API behind
+it, is written out at votefirst.app/en/integrations](https://votefirst.app/en/integrations).
+
 ## What you get
 
 Two things, and you can take either one or both.
@@ -230,6 +234,10 @@ Connect.
 
 `Examples/VoteFirstSample` is a macOS app that shows every view in the package against a
 local VoteFirst stack on `http://localhost:18080` with the `demo-product` project.
+
+`Examples/iOSSample` is the iPhone equivalent, and it resolves this package by URL the way
+anybody else installs it. If you would rather see the board before you build anything,
+[the live demo board is open with no account at demo.votefirst.app](https://demo.votefirst.app).
 
 ```
 Examples/VoteFirstSample/run.sh

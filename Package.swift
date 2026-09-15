@@ -1,4 +1,6 @@
 // swift-tools-version: 5.9
+// VoteFirst draws a feedback board, a public roadmap and a changelog inside an iOS or macOS app,
+// against a project on votefirst.app. https://votefirst.app/en/integrations
 import PackageDescription
 
 let package = Package(

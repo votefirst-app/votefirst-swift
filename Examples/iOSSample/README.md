@@ -15,6 +15,15 @@ it, which means this project also proves the published package works.
 inside your own navigation, and `.voteFirstMessages()` on the screen so anything written in
 the dashboard after this build shipped appears at the top of it.
 
+The screens this app draws are the product's own, not a mock of it. The same board runs on
+the web, [the live one is open with no account at demo.votefirst.app](https://demo.votefirst.app),
+and [what the package connects to is written out at
+votefirst.app/en/integrations](https://votefirst.app/en/integrations).
+
+The five screens this sample draws on a phone are photographed and written up in [a post on
+mobile app feedback](https://votefirst.app/en/blog/mobile-app-feedback-examples), which is the
+quickest way to see what you get before building anything.
+
 ## Pointing it somewhere
 
 The three constants at the top of `Sources/App.swift` point at a stack running on this Mac.

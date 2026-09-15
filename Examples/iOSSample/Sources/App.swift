@@ -22,10 +22,20 @@ struct SampleApp: App {
 }
 
 struct Home: View {
+    // A simulator has no hands, so `simctl launch booted <id> -screen submit` opens a screen a tap would.
+    private let screen = UserDefaults.standard.string(forKey: "screen") ?? "board"
+
     var body: some View {
         // Outside the navigation stack, so a banner stays put while a feature is opened and closed.
         NavigationView {
-            VoteFirst.FeedbackView().inline
+            switch screen {
+            case "submit": VoteFirst.SubmitView().inline
+            case "roadmap": VoteFirst.RoadmapView().inline
+            case "changelog": VoteFirst.ChangelogView().inline
+            case let s where s.hasPrefix("feature-"):
+                VoteFirst.FeatureDetailView(id: Int(s.dropFirst(8)) ?? 0)
+            default: VoteFirst.FeedbackView().inline
+            }
         }
         .navigationViewStyle(.stack)
         .voteFirstMessages()
